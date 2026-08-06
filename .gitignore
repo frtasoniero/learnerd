@@ -2,5 +2,5 @@
 /dist/
 /coverage.out
 /.DS_Store
-/.github
+/.github/skills
 /skills-lock.json
