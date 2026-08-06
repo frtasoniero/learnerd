@@ -20,7 +20,7 @@ builds:
       - -trimpath
 
     ldflags:
-      - -s -w
+      - -s -w -X main.Version={{ .Version }}
 
     goos:
       - linux

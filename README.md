@@ -1,6 +1,74 @@
 # Learnerd
 
-Learnerd is a local terminal application for maintaining a multiple-choice question bank and taking timed practice exams. It uses Bubble Tea, Bubbles, and Lip Gloss; it has no network service or authentication layer.
+[![CI](https://github.com/frtasoniero/learnerd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frtasoniero/learnerd/actions/workflows/ci.yml) [![Go version](https://img.shields.io/github/go-mod/go-version/frtasoniero/learnerd)](https://go.dev/) [![Latest release](https://img.shields.io/github/v/release/frtasoniero/learnerd)](https://github.com/frtasoniero/learnerd/releases) [![License](https://img.shields.io/github/license/frtasoniero/learnerd)](LICENSE)
+
+Learnerd is a local terminal application for building multiple-choice question banks and taking timed practice exams. It stores data on your machine, requires no account, and has no network service or authentication layer.
+
+## Demo
+
+```text
+LEARNERD  Home
+
+Active subjects: 3  Active questions: 9  Completed exams: 2
+
+> Take exam
+  Manage questions
+  Manage subjects
+  Exam history
+  Quit
+```
+
+## Quick Start
+
+Create an isolated sample question bank, then launch Learnerd against it:
+
+```bash
+learnerd seed --data-dir ./learnerd-data
+learnerd --data-dir ./learnerd-data
+```
+
+Select **Take exam**, choose a subject and time limit, then press `s` to begin. The sample data is safe to inspect and modify because it is stored only in `./learnerd-data`.
+
+## Installation
+
+### Prebuilt Binaries
+
+Download the archive for your operating system and architecture from the [GitHub Releases page](https://github.com/frtasoniero/learnerd/releases). Each release provides Linux, macOS, and Windows binaries with SHA-256 checksums.
+
+On Linux or macOS, extract the matching archive and place the binary on your `PATH`:
+
+```bash
+tar -xzf learnerd_vX.Y.Z_linux_amd64.tar.gz
+install -m 0755 learnerd "$HOME/.local/bin/learnerd"
+learnerd --version
+```
+
+Download `checksums.txt` with the archive and verify it before installing:
+
+```bash
+sha256sum --ignore-missing -c checksums.txt
+```
+
+On macOS, use `shasum -a 256 -c checksums.txt` instead. On Windows, extract the `.zip` archive and verify its checksum with `Get-FileHash` before adding `learnerd.exe` to your `PATH`.
+
+### From Source
+
+Learnerd requires Go 1.26 or later. Install the latest tagged version with:
+
+```bash
+go install github.com/frtasoniero/learnerd/cmd/learnerd@latest
+learnerd --version
+```
+
+## Configuration
+
+| Purpose | Flag | Environment variable | Default |
+| --- | --- | --- | --- |
+| Persistent data directory | `--data-dir DIR` | `LEARNERD_DATA_DIR` | OS-specific data directory |
+| Debug logging to stderr | `--debug` | `LEARNERD_DEBUG=1`, `true`, or `yes` | Disabled |
+| Print build version | `--version` | None | `dev` for source builds |
+
+Explicit flags take precedence over environment values. Run `learnerd --help` or `learnerd seed --help` for command-specific usage.
 
 ## Features
 
@@ -13,15 +81,10 @@ Learnerd is a local terminal application for maintaining a multiple-choice quest
 - Inspect, open, and review previous attempts while persisting all application data locally.
 - Add guarded sample data with `learnerd seed`.
 
-## Requirements
-
-- Go 1.26 or later
-- A terminal that supports standard keyboard input and ANSI styling
-
-## Build And Run
+## Build From Source
 
 ```bash
-go build ./cmd/learnerd
+make build
 ./learnerd
 
 # Or run directly from source.
@@ -42,12 +105,22 @@ Use `make build-all` to create native executables in `dist/`:
 
 ```text
 learnerd-linux-amd64
+learnerd-linux-arm64
 learnerd-darwin-amd64
 learnerd-darwin-arm64
 learnerd-windows-amd64.exe
 ```
 
-Use `make build-linux`, `make build-macos`, or `make build-windows` to build one platform. The macOS target produces both Intel and Apple Silicon binaries. `make build` creates an executable for the current platform, and `make clean` removes generated executables.
+Use `make build-linux`, `make build-macos`, or `make build-windows` to build one platform. The Linux and macOS targets produce `amd64` and `arm64` binaries; the Windows target produces an `amd64` `.exe`. `make build` creates an executable for the current platform, and `make clean` removes generated executables.
+
+For release-style archives and SHA-256 checksums, install [GoReleaser](https://goreleaser.com/install/) and run:
+
+```bash
+make release-check
+make release-snapshot
+```
+
+`release-snapshot` verifies the module, tests, and static analysis before creating versioned archives in `dist/`; it does not create a GitHub release.
 
 ## Storage
 
@@ -128,13 +201,23 @@ The TUI sends all storage-backed work through `tea.Cmd` functions. Domain rules 
 ## Testing
 
 ```bash
-gofmt -w .
-go test ./...
-go vet ./...
-go build ./...
+make fmt-check
+make test
+make vet
+make lint
+make coverage
+make build
 ```
 
 Tests cover subject and question validation, archiving, scoring, JSON reloads, malformed data, atomic-write outcomes, question generation, archived-question exclusion, option shuffling, remaining-time and expiry behavior, seed safety, and important Bubble Tea transitions.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, project boundaries, testing expectations, and pull request guidance. Please report vulnerabilities through the private process in [SECURITY.md](SECURITY.md).
+
+## License
+
+Learnerd is distributed under the [MIT License](LICENSE).
 
 ## Known Limitations
 
