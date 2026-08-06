@@ -36,6 +36,19 @@ go run ./cmd/learnerd seed --data-dir /tmp/learnerd-data
 
 The command also accepts `LEARNERD_DATA_DIR` and `LEARNERD_DEBUG`. The flag takes precedence for data location. Run `learnerd --help` or `learnerd seed --help` for command usage. `seed` refuses to touch a non-empty store unless passed `--force`; force adds sample data but never deletes or overwrites existing records.
 
+## Cross-Platform Builds
+
+Use `make build-all` to create native executables in `dist/`:
+
+```text
+learnerd-linux-amd64
+learnerd-darwin-amd64
+learnerd-darwin-arm64
+learnerd-windows-amd64.exe
+```
+
+Use `make build-linux`, `make build-macos`, or `make build-windows` to build one platform. The macOS target produces both Intel and Apple Silicon binaries. `make build` creates an executable for the current platform, and `make clean` removes generated executables.
+
 ## Storage
 
 Learnerd chooses an operating-system-aware default data directory:
