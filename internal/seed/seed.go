@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/felipe/learnerd/internal/domain"
-	"github.com/felipe/learnerd/internal/service"
+	"github.com/frtasoniero/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/service"
 )
 
 var ErrExistingData = errors.New("storage already contains subjects")

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/felipe/learnerd/internal/domain"
-	"github.com/felipe/learnerd/internal/storage"
+	"github.com/frtasoniero/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/storage"
 )
 
 type fixedClock struct {

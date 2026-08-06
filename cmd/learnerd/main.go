@@ -14,10 +14,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/felipe/learnerd/internal/seed"
-	"github.com/felipe/learnerd/internal/service"
-	"github.com/felipe/learnerd/internal/storage"
-	"github.com/felipe/learnerd/internal/tui"
+	"github.com/frtasoniero/learnerd/internal/seed"
+	"github.com/frtasoniero/learnerd/internal/service"
+	"github.com/frtasoniero/learnerd/internal/storage"
+	"github.com/frtasoniero/learnerd/internal/tui"
 )
 
 func main() {

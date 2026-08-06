@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/felipe/learnerd/internal/service"
-	"github.com/felipe/learnerd/internal/storage"
+	"github.com/frtasoniero/learnerd/internal/service"
+	"github.com/frtasoniero/learnerd/internal/storage"
 )
 
 func TestPopulateCreatesSampleDataAndGuardsExistingData(t *testing.T) {

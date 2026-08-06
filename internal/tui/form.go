@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/felipe/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/domain"
 )
 
 type formKind int

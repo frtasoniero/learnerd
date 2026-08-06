@@ -5,7 +5,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/felipe/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/domain"
 )
 
 var (

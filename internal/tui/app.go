@@ -15,8 +15,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/felipe/learnerd/internal/domain"
-	"github.com/felipe/learnerd/internal/service"
+	"github.com/frtasoniero/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/service"
 )
 
 type screen int

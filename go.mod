@@ -1,4 +1,4 @@
-module github.com/felipe/learnerd
+module github.com/frtasoniero/learnerd
 
 go 1.26.0
 

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/felipe/learnerd/internal/domain"
-	"github.com/felipe/learnerd/internal/repository"
+	"github.com/frtasoniero/learnerd/internal/domain"
+	"github.com/frtasoniero/learnerd/internal/repository"
 )
 
 var (
