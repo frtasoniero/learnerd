@@ -7,10 +7,10 @@ Learnerd is a local terminal application for maintaining a multiple-choice quest
 - Create, edit, archive, and restore subjects. Subject names are unique case-insensitively, including archived subjects.
 - Create, edit, archive, restore, filter, search, and preview questions.
 - Maintain dynamic question options with one stable correct answer.
-- Generate one-subject exams with a chosen question count, optional question and option randomization, and a timed or untimed duration.
+- Generate one-subject exams with question counts and time limits selected in five-step increments, optional question and option randomization, and an untimed option.
 - Change answers, move between questions, use a navigator, submit early, or finish automatically on expiry.
-- Review each completed exam and every answer from immutable question snapshots.
-- Inspect previous attempts and persist all application data locally.
+- Review each completed exam, including its time limit, elapsed time, and every answer from immutable question snapshots.
+- Inspect, open, and review previous attempts while persisting all application data locally.
 - Add guarded sample data with `learnerd seed`.
 
 ## Requirements
@@ -70,11 +70,13 @@ Active subjects: 3  Active questions: 9  Completed exams: 2
 
 Global navigation uses arrow keys or `j` and `k`, `enter` to select, `esc` to go back, `?` for contextual help, `q` to quit when not editing text, and `ctrl+c` to quit safely.
 
-Subject and question management use `n` for new, `e` for edit, `a` for archive, `r` for restore in archived views, and `tab` to switch active and archived lists. Question management additionally uses `f` to cycle subject filters, `/` to search, and `enter` to preview a complete question.
+Subject and question management use `n` for new, `e` for edit, `a` for archive, `r` for restore in archived views, and `tab` to switch active and archived lists. Question management additionally uses `f` to cycle subject filters, `/` to search, `h` and `l` or left and right arrows to change pages, and `enter` to preview a complete question.
+
+New Exam uses `tab` and `shift+tab` to select setup rows. Use left and right arrows to choose the subject, change the question count in increments of five, or change the time limit in increments of five minutes. Question counts are limited by the selected subject's active questions; a time limit of `0` is untimed. Use the space bar to toggle question or option randomization, `s` to begin, and `esc` to return home.
 
 Forms use `tab` and `shift+tab` to move fields, `ctrl+s` to save, and `esc` to cancel. Question forms use `f2` to add an option, `f3` to remove the final option, and left/right while focused on the selector to choose the subject or correct option.
 
-During an exam, press an option label such as `a` or a number such as `1` to answer; use `n`, `p`, or arrow keys to move; `g` to open the question navigator; `s` to submit; and `?` for the exam help. Correctness is never shown before the exam is finalized.
+During an exam, press an option label such as `a` or a number such as `1` to answer; use `n`, `p`, or arrow keys to move; `g` to open the question navigator; `s` to submit; and `?` for the exam help. Correctness is never shown before the exam is finalized. Completed exam reviews show the configured time limit and the time taken; use left and right arrows to move between answers and `b` or `esc` to return. In Exam History, use up and down arrows to select an attempt, `enter` to review it, and `esc` to return.
 
 ## Data Model And Snapshot Rationale
 
@@ -94,6 +96,18 @@ internal/storage/         atomic JSON implementation
 internal/service/         workflows, random selection, snapshots, timing
 internal/tui/             Bubble Tea root model, screens, forms, styling
 internal/seed/            optional sample data workflow
+```
+
+```mermaid
+flowchart LR
+  CLI["cmd/learnerd"] --> TUI["internal/tui\nBubble Tea UI"]
+  CLI --> Seed["internal/seed\nSample data workflow"]
+  TUI --> Service["internal/service\nApplication workflows"]
+  Seed --> Service
+  Service --> Domain["internal/domain\nEntities and rules"]
+  Service --> Repository["internal/repository\nPersistence contracts"]
+  Storage["internal/storage\nAtomic JSON store"] -. implements .-> Repository
+  Storage --> Data[("subjects.json\nquestions.json\nattempts.json")]
 ```
 
 The TUI sends all storage-backed work through `tea.Cmd` functions. Domain rules are independent of rendering and storage. The service accepts a clock, randomizer, and ID generator for deterministic testing; production wiring uses a system clock, a seeded random source, and cryptographically random IDs.
