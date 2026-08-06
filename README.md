@@ -72,14 +72,16 @@ Explicit flags take precedence over environment values. Run `learnerd --help` or
 
 ## Features
 
-- Create, edit, archive, and restore subjects. Subject names are unique case-insensitively, including archived subjects.
-- Create, edit, archive, restore, filter, search, and preview questions.
+- Create, edit, archive, and restore subjects. Subject names are unique case-insensitively, including archived subjects. A subject can only be archived once none of its questions are active.
+- Create, edit, archive, restore, filter, search, and preview questions. Restoring a question requires its subject to be active first.
 - Maintain dynamic question options with one stable correct answer.
 - Generate one-subject exams with question counts and time limits selected in five-step increments, optional question and option randomization, and an untimed option.
 - Change answers, move between questions, use a navigator, submit early, or finish automatically on expiry.
+- Resume an unfinished exam from Exam History, picking up at the first unanswered question with any time limit still counting down; attempts whose time limit passed while the app was closed are finalized as expired automatically.
 - Review each completed exam, including its time limit, elapsed time, and every answer from immutable question snapshots.
 - Inspect, open, and review previous attempts while persisting all application data locally.
 - Add guarded sample data with `learnerd seed`.
+- Press `?` on any screen for a full explanation of every available key, not just a compact reminder.
 
 ## Build From Source
 
@@ -162,7 +164,7 @@ New Exam uses `tab` and `shift+tab` to select setup rows. Use left and right arr
 
 Forms use `tab` and `shift+tab` to move fields, `ctrl+s` to save, and `esc` to cancel. Question forms use `f2` to add an option, `f3` to remove the final option, and left/right while focused on the selector to choose the subject or correct option.
 
-During an exam, press an option label such as `a` or a number such as `1` to answer; use `n`, `p`, or arrow keys to move; `g` to open the question navigator; `s` to submit; and `?` for the exam help. Correctness is never shown before the exam is finalized. Completed exam reviews show the configured time limit and the time taken; use left and right arrows to move between answers and `b` or `esc` to return. In Exam History, use up and down arrows to select an attempt, `enter` to review it, and `esc` to return.
+During an exam, press an option label such as `a` or a number such as `1` to answer; use `n`, `p`, or arrow keys to move; `g` to open the question navigator; `s` to submit; and `?` for the exam help. Correctness is never shown before the exam is finalized. Completed exam reviews show the configured time limit and the time taken and are labeled `completed` or `time expired` depending on how they ended; use left and right arrows to move between answers and `b` or `esc` to return. In Exam History, use up and down arrows to select an attempt and `esc` to return; unfinished attempts are labeled "in progress" and `enter` resumes them where you left off, while finished attempts open in review with `enter`.
 
 ## Data Model And Snapshot Rationale
 
@@ -170,7 +172,9 @@ A subject has a stable ID, name, optional description, timestamps, and an archiv
 
 Exam attempts contain selected question snapshots, not references that must be resolved against current questions. A snapshot preserves the source question ID, subject information, exact statement, displayed option order, correct option, explanation, and selected answer. This is essential: editing or archiving a question later cannot alter historic scores or the answer review a learner previously saw.
 
-Archiving is always a state change. It never removes questions, subjects, or historical attempts. An archived subject prevents its active questions from appearing in new exams; restoring it re-enables its active questions.
+Archiving is always a state change. It never removes questions, subjects, or historical attempts. A subject can only be archived once all of its questions are archived too, so a restored subject never silently exposes questions the user did not choose to bring back; a question, in turn, can only be restored while its subject is active.
+
+An exam attempt is saved as soon as it is created and updated after every answer, so an in-progress attempt survives an application restart. If its deadline passed while unattended, opening it finalizes it as expired instead of resuming it.
 
 ## Architecture
 
@@ -209,7 +213,7 @@ make coverage
 make build
 ```
 
-Tests cover subject and question validation, archiving, scoring, JSON reloads, malformed data, atomic-write outcomes, question generation, archived-question exclusion, option shuffling, remaining-time and expiry behavior, seed safety, and important Bubble Tea transitions.
+Tests cover subject and question validation, archiving (including the active-questions archive guard), scoring, JSON reloads, malformed data, atomic-write outcomes, question generation, archived-question exclusion, option shuffling, remaining-time and expiry behavior, resuming and auto-expiring in-progress attempts, seed safety, and important Bubble Tea transitions.
 
 ## Contributing
 
@@ -222,12 +226,10 @@ Learnerd is distributed under the [MIT License](LICENSE).
 ## Known Limitations
 
 - The JSON store is intended for one local Learnerd process at a time; it does not coordinate concurrent processes.
-- In-progress attempts are persisted as answers change, but the current UI does not yet offer an explicit resume-in-progress screen after restart.
 - Question option labels support `A` through `Z`; larger option sets use numeric labels.
 
 ## Future Improvements
 
-- Add a dedicated resume screen for unfinished attempts.
 - Add multi-subject exams and richer question tags.
 - Add data export/import and backups.
 - Add an explicit subject selector to history reporting.
