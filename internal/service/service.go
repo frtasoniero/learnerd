@@ -14,6 +14,7 @@ import (
 	"github.com/frtasoniero/learnerd/internal/repository"
 )
 
+// Workflow errors report invalid actions against subjects, questions, and attempts.
 var (
 	ErrSubjectArchived       = errors.New("subject is archived")
 	ErrInsufficientQuestions = errors.New("requested question count exceeds active questions")
@@ -48,6 +49,7 @@ func New(store repository.Store) (*Service, error) {
 	return NewWithDependencies(
 		store,
 		systemClock{},
+		//nolint:gosec // Question shuffling does not require cryptographic randomness.
 		rand.New(rand.NewSource(time.Now().UnixNano())),
 		domain.NewID,
 	)

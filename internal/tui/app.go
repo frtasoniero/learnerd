@@ -40,6 +40,7 @@ const (
 	confirmSubmitExam
 )
 
+// Model is the Bubble Tea root model for the Learnerd terminal interface.
 type Model struct {
 	service *service.Service
 	screen  screen
@@ -1060,9 +1061,9 @@ func (m Model) viewExam() string {
 		question.Statement,
 		"",
 	}
-	for index, option := range question.Options {
+	for _, option := range question.Options {
 		selected := option.ID == question.SelectedOptionID
-		lines = append(lines, answerLine(selected, option.Label, option.Text, index))
+		lines = append(lines, answerLine(selected, option.Label, option.Text))
 	}
 	lines = append(lines, "", progressLine(m.exam.questionIndex+1, len(m.exam.attempt.Questions)))
 	return strings.Join(lines, "\n")
@@ -1217,7 +1218,7 @@ func menuLine(selected bool, text string) string {
 	return "  " + text
 }
 
-func answerLine(selected bool, label, text string, index int) string {
+func answerLine(selected bool, label, text string) string {
 	prefix := fmt.Sprintf("%s. %s", label, text)
 	if selected {
 		return selectedStyle.Render("[selected] " + prefix)

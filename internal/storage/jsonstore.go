@@ -266,7 +266,9 @@ func (s *Store) writeJSON(ctx context.Context, name string, value any) error {
 		return fmt.Errorf("create temporary %s file: %w", name, err)
 	}
 	temporaryPath := temporary.Name()
-	defer os.Remove(temporaryPath)
+	defer func() {
+		_ = os.Remove(temporaryPath)
+	}()
 	if err := temporary.Chmod(0o600); err != nil {
 		closeErr := temporary.Close()
 		return errors.Join(fmt.Errorf("set temporary file mode: %w", err), closeErr)
@@ -291,11 +293,11 @@ func (s *Store) writeJSON(ctx context.Context, name string, value any) error {
 	return nil
 }
 
-func readJSON[T any](ctx context.Context, path string) (T, error) {
-	var value T
+func readJSON[T any](ctx context.Context, path string) (value T, err error) {
 	if err := ctx.Err(); err != nil {
 		return value, err
 	}
+	//nolint:gosec // Store methods pass paths built from the configured data directory and fixed collection names.
 	file, err := os.Open(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return value, nil
@@ -303,7 +305,11 @@ func readJSON[T any](ctx context.Context, path string) (T, error) {
 	if err != nil {
 		return value, fmt.Errorf("open %q: %w", path, err)
 	}
-	defer file.Close()
+	defer func() {
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			err = fmt.Errorf("close %q: %w", path, closeErr)
+		}
+	}()
 	decoder := json.NewDecoder(file)
 	if err := decoder.Decode(&value); err != nil {
 		return value, fmt.Errorf("decode %q: %w", path, err)

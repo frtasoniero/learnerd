@@ -10,6 +10,7 @@ import (
 	"github.com/frtasoniero/learnerd/internal/service"
 )
 
+// ErrExistingData reports that sample data would be added to a non-empty store without force.
 var ErrExistingData = errors.New("storage already contains subjects")
 
 // Populate creates representative subjects and questions for demonstrations.
@@ -74,7 +75,8 @@ func createQuestion(ctx context.Context, application *service.Service, subjectID
 }
 
 func optionLabel(index int) string {
-	return string(rune('A' + index))
+	const labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	return string(labels[index])
 }
 
 var sampleSubjects = []subjectDefinition{

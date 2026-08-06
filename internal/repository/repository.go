@@ -8,6 +8,7 @@ import (
 	"github.com/frtasoniero/learnerd/internal/domain"
 )
 
+// Persistence errors describe expected repository failure conditions.
 var (
 	ErrNotFound             = errors.New("record not found")
 	ErrDuplicateID          = errors.New("record id already exists")

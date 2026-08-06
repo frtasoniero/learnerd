@@ -3,6 +3,7 @@ package domain
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -36,6 +37,20 @@ func TestSubjectValidate(t *testing.T) {
 				t.Fatalf("Validate() error = %v, want %v", err, test.wantErr)
 			}
 		})
+	}
+}
+
+func TestSubjectArchiveAndRestore(t *testing.T) {
+	subject := Subject{ID: "subject-1", Name: "History"}
+	archivedAt := time.Date(2026, time.August, 6, 9, 0, 0, 0, time.UTC)
+	subject.Archive(archivedAt)
+	if subject.Active() || subject.ArchivedAt == nil || !subject.UpdatedAt.Equal(archivedAt) {
+		t.Fatalf("Archive() = %#v, want archived subject", subject)
+	}
+	restoredAt := archivedAt.Add(time.Hour)
+	subject.Restore(restoredAt)
+	if !subject.Active() || subject.ArchivedAt != nil || !subject.UpdatedAt.Equal(restoredAt) {
+		t.Fatalf("Restore() = %#v, want active subject", subject)
 	}
 }
 
@@ -78,6 +93,32 @@ func TestQuestionValidate(t *testing.T) {
 			name:     "missing correct option",
 			question: Question{ID: "question-1", SubjectID: "subject-1", Statement: "Question", CorrectOptionID: "none", Options: validQuestion.Options},
 			wantErr:  ErrInvalidCorrectOption,
+		},
+		{
+			name:     "missing question id",
+			question: Question{SubjectID: "subject-1", Statement: "Question", CorrectOptionID: "option-a", Options: validQuestion.Options},
+			wantErr:  ErrEmptyQuestionID,
+		},
+		{
+			name:     "missing subject id",
+			question: Question{ID: "question-1", Statement: "Question", CorrectOptionID: "option-a", Options: validQuestion.Options},
+			wantErr:  ErrEmptySubjectID,
+		},
+		{
+			name: "missing option id",
+			question: Question{ID: "question-1", SubjectID: "subject-1", Statement: "Question", CorrectOptionID: "option-a", Options: []Option{
+				{Label: "A", Text: "First"},
+				{ID: "option-b", Label: "B", Text: "Second"},
+			}},
+			wantErr: ErrEmptyOptionID,
+		},
+		{
+			name: "missing option label",
+			question: Question{ID: "question-1", SubjectID: "subject-1", Statement: "Question", CorrectOptionID: "option-a", Options: []Option{
+				{ID: "option-a", Text: "First"},
+				{ID: "option-b", Label: "B", Text: "Second"},
+			}},
+			wantErr: ErrEmptyOptionLabel,
 		},
 	}
 
@@ -145,5 +186,40 @@ func TestExamAttemptFinalize(t *testing.T) {
 	}
 	if math.Abs(attempt.Score()-100.0/3.0) > 1e-9 {
 		t.Fatalf("Score() = %v, want %v", attempt.Score(), 100.0/3.0)
+	}
+}
+
+func TestExamAttemptUtilityMethods(t *testing.T) {
+	attempt := ExamAttempt{DurationSeconds: 90}
+	if attempt.Duration() != 90*time.Second || attempt.Completed() || attempt.Score() != 0 {
+		t.Fatalf("empty attempt utilities = duration %s completed %t score %f", attempt.Duration(), attempt.Completed(), attempt.Score())
+	}
+	completedAt := time.Date(2026, time.August, 6, 10, 0, 0, 0, time.UTC)
+	attempt.CompletedAt = &completedAt
+	attempt.Questions = []QuestionSnapshot{{}, {}}
+	attempt.CorrectAnswers = 1
+	if !attempt.Completed() || attempt.Score() != 50 {
+		t.Fatalf("completed attempt utilities = completed %t score %f", attempt.Completed(), attempt.Score())
+	}
+}
+
+func TestNewIDReturnsDistinctHexIdentifiers(t *testing.T) {
+	first, err := NewID()
+	if err != nil {
+		t.Fatalf("NewID() first error = %v", err)
+	}
+	second, err := NewID()
+	if err != nil {
+		t.Fatalf("NewID() second error = %v", err)
+	}
+	if len(first) != 32 || len(second) != 32 || first == second {
+		t.Fatalf("NewID() values = (%q, %q), want distinct 32-character hex values", first, second)
+	}
+	for _, value := range []string{first, second} {
+		for _, character := range value {
+			if !strings.ContainsRune("0123456789abcdef", character) {
+				t.Fatalf("NewID() value %q is not lowercase hexadecimal", value)
+			}
+		}
 	}
 }

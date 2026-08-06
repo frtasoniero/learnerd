@@ -10,6 +10,7 @@ import (
 	"time"
 )
 
+// Validation errors identify invalid subject, question, option, and exam data.
 var (
 	ErrEmptySubjectName       = errors.New("subject name cannot be empty")
 	ErrEmptySubjectEntityID   = errors.New("subject id cannot be empty")
@@ -170,6 +171,7 @@ func (c ExamConfig) Validate() error {
 // CompletionReason records how an exam attempt ended.
 type CompletionReason string
 
+// Completion reasons identify whether an exam ended manually or after its deadline.
 const (
 	CompletionManual  CompletionReason = "manual"
 	CompletionExpired CompletionReason = "expired"
@@ -230,10 +232,10 @@ func (a *ExamAttempt) Finalize(at time.Time, reason CompletionReason) {
 	a.IncorrectAnswers = 0
 	a.UnansweredQuestions = 0
 	for _, question := range a.Questions {
-		switch {
-		case question.SelectedOptionID == "":
+		switch question.SelectedOptionID {
+		case "":
 			a.UnansweredQuestions++
-		case question.SelectedOptionID == question.CorrectOptionID:
+		case question.CorrectOptionID:
 			a.CorrectAnswers++
 		default:
 			a.IncorrectAnswers++

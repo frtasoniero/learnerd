@@ -32,7 +32,6 @@ type formState struct {
 	options     []textinput.Model
 	correct     int
 	explanation textarea.Model
-	err         string
 }
 
 func newSubjectForm(subject domain.Subject) *formState {
@@ -281,12 +280,16 @@ func (f formState) explanationField() int {
 }
 
 func (f *formState) resize(width int) {
-	f.name.Width = min(60, width)
-	f.description.SetWidth(min(60, width))
-	f.statement.SetWidth(min(60, width))
-	f.explanation.SetWidth(min(60, width))
+	inputWidth := min(60, width)
+	if f.kind == formSubject {
+		f.name.Width = inputWidth
+		f.description.SetWidth(inputWidth)
+		return
+	}
+	f.statement.SetWidth(inputWidth)
+	f.explanation.SetWidth(inputWidth)
 	for index := range f.options {
-		f.options[index].Width = min(60, width)
+		f.options[index].Width = inputWidth
 	}
 }
 
@@ -331,8 +334,9 @@ func newSetupState() setupState {
 }
 
 func optionLabel(index int) string {
-	if index < 26 {
-		return string(rune('A' + index))
+	const labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	if index >= 0 && index < len(labels) {
+		return string(labels[index])
 	}
 	return fmt.Sprintf("%d", index+1)
 }
