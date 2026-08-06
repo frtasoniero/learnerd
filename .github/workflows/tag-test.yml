@@ -1,0 +1,18 @@
+name: Tag Test
+
+on:
+  push:
+    tags:
+      - "test-*"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Print event information
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Ref: $GITHUB_REF"
+          echo "Tag: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
