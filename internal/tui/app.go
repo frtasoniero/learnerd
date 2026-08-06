@@ -43,6 +43,7 @@ const (
 // Model is the Bubble Tea root model for the Learnerd terminal interface.
 type Model struct {
 	service *service.Service
+	version string
 	screen  screen
 	width   int
 	height  int
@@ -222,13 +223,14 @@ type attemptFinalizedMsg struct {
 type tickMsg time.Time
 
 // New creates a root Bubble Tea model. It starts on the home screen.
-func New(application *service.Service) Model {
+func New(application *service.Service, version string) Model {
 	search := textinput.New()
 	search.Prompt = "Search: "
 	search.Placeholder = "question text"
 	search.Width = 36
 	return Model{
 		service: application,
+		version: version,
 		screen:  screenHome,
 		help:    help.New(),
 		questions: questionState{
@@ -358,6 +360,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.screen != screenForm && m.confirm == nil && keyMsg.String() == "q" {
 			return m, tea.Quit
 		}
+		m.status = ""
+		m.err = ""
 	}
 	if m.confirm != nil {
 		return m.updateConfirmation(msg)
@@ -668,8 +672,17 @@ func (m Model) updateHistory(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.history.selected = wrapIndex(m.history.selected+1, len(m.history.items))
 	case "enter":
 		if item, ok := selectedAttempt(m.history); ok {
-			m.screen = screenResults
-			m.results = resultsState{attempt: item, returnScreen: screenHistory}
+			if item.Completed() {
+				m.screen = screenResults
+				m.results = resultsState{attempt: item, returnScreen: screenHistory}
+				return m, nil
+			}
+			if m.service.AttemptExpired(item) {
+				return m, m.finalizeCmd(item.ID, domain.CompletionExpired)
+			}
+			m.screen = screenExam
+			m.exam = examState{attempt: item, questionIndex: firstUnansweredIndex(item)}
+			return m, m.nextTickCmd()
 		}
 	}
 	return m, nil
@@ -1075,13 +1088,7 @@ func (m Model) viewResults() string {
 		return mutedStyle.Render("No question review is available.")
 	}
 	question := attempt.Questions[m.results.reviewIndex]
-	reason := string(attempt.CompletionReason)
-	if attempt.CompletionReason == domain.CompletionExpired {
-		reason = "time expired"
-	}
-	if attempt.CompletionReason == "" {
-		reason = "preview"
-	}
+	reason := completionLabel(attempt.CompletionReason)
 	lines := []string{
 		sectionStyle.Render("Exam results"),
 		fmt.Sprintf("Score: %.1f%%  Correct: %d  Incorrect: %d  Unanswered: %d", attempt.Score(), attempt.CorrectAnswers, attempt.IncorrectAnswers, attempt.UnansweredQuestions),
@@ -1119,11 +1126,17 @@ func (m Model) viewResults() string {
 func (m Model) viewHistory() string {
 	lines := []string{sectionStyle.Render("Exam history")}
 	if len(m.history.items) == 0 {
-		return strings.Join(append(lines, mutedStyle.Render("No completed exams yet.")), "\n")
+		return strings.Join(append(lines, mutedStyle.Render("No exam attempts yet.")), "\n")
 	}
 	for index, attempt := range m.history.items {
 		date := attempt.CreatedAt.Local().Format("2006-01-02 15:04")
-		text := fmt.Sprintf("%s  %s  %.0f%% (%d/%d)  %s", date, attempt.SubjectName, attempt.Score(), attempt.CorrectAnswers, len(attempt.Questions), attempt.CompletionReason)
+		var text string
+		if attempt.Completed() {
+			text = fmt.Sprintf("%s  %s  %.0f%% (%d/%d)  %s", date, attempt.SubjectName, attempt.Score(), attempt.CorrectAnswers, len(attempt.Questions), completionLabel(attempt.CompletionReason))
+		} else {
+			answered := len(attempt.Questions) - unansweredCount(attempt)
+			text = fmt.Sprintf("%s  %s  in progress (%d/%d answered)", date, attempt.SubjectName, answered, len(attempt.Questions))
+		}
 		lines = append(lines, menuLine(index == m.history.selected, text))
 	}
 	return strings.Join(lines, "\n")
@@ -1132,7 +1145,10 @@ func (m Model) viewHistory() string {
 func (m Model) breadcrumb() string {
 	switch m.screen {
 	case screenHome:
-		return "Home"
+		if m.version == "" {
+			return "Home"
+		}
+		return "Home  ·  " + m.version
 	case screenSubjects:
 		return "Home / Subjects"
 	case screenQuestions:
@@ -1151,39 +1167,115 @@ func (m Model) breadcrumb() string {
 	return ""
 }
 
+// keyMap builds the compact one-line footer (ShortHelp) and the fuller,
+// per-key explanation shown when the user presses "?" (FullHelp).
 func (m Model) keyMap() appKeyMap {
-	bindings := []key.Binding{key.NewBinding(key.WithKeys("?"), key.WithHelp("?", "help")), key.NewBinding(key.WithKeys("q"), key.WithHelp("q", "quit"))}
+	// add registers a key for the full help panel, and additionally for the
+	// compact footer when shortDesc is non-empty. Some keys (search, filter,
+	// preview, ...) are documented in full help only, to keep the footer short.
+	add := func(short, full *[]key.Binding, keys, shortDesc, fullDesc string) {
+		if shortDesc != "" {
+			*short = append(*short, key.NewBinding(key.WithKeys(keys), key.WithHelp(keys, shortDesc)))
+		}
+		*full = append(*full, key.NewBinding(key.WithKeys(keys), key.WithHelp(keys, fullDesc)))
+	}
+
+	var short, full []key.Binding
+	if m.screen != screenForm {
+		add(&short, &full, "?", "help", "toggle this help panel")
+		add(&short, &full, "q", "quit", "quit the application")
+	}
+
 	switch m.screen {
 	case screenHome:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("up/down"), key.WithHelp("up/down", "navigate")), key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "select")))
-	case screenExam:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("a-d,1-9"), key.WithHelp("a-d", "answer")), key.NewBinding(key.WithKeys("n/p"), key.WithHelp("n/p", "move")), key.NewBinding(key.WithKeys("g"), key.WithHelp("g", "navigator")), key.NewBinding(key.WithKeys("s"), key.WithHelp("s", "submit")))
-	case screenExamSetup:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "field")), key.NewBinding(key.WithKeys("left/right"), key.WithHelp("left/right", "adjust")), key.NewBinding(key.WithKeys("s"), key.WithHelp("s", "begin")), key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")))
-	case screenResults:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("left/right"), key.WithHelp("left/right", "review")), key.NewBinding(key.WithKeys("b/esc"), key.WithHelp("b/esc", "back")))
-	case screenHistory:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("up/down"), key.WithHelp("up/down", "navigate")), key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "review")), key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")))
+		add(&short, &full, "up/down", "navigate", "move the selection (also k/j)")
+		add(&short, &full, "enter", "select", "open the highlighted menu item")
+	case screenSubjects:
+		add(&short, &full, "n", "new", "create a new subject")
+		add(&short, &full, "e", "edit", "edit the selected subject (also enter)")
+		if m.subjects.archived {
+			add(&short, &full, "r", "restore", "restore the selected subject")
+		} else {
+			add(&short, &full, "a", "archive", "archive the selected subject (it must have no active questions)")
+		}
+		if m.subjects.archived {
+			add(&short, &full, "tab", "active", "switch to active subjects")
+		} else {
+			add(&short, &full, "tab", "archived", "switch to archived subjects")
+		}
+		add(&short, &full, "up/down", "", "move the selection (also k/j)")
+		add(&short, &full, "esc", "back", "return to the dashboard")
 	case screenQuestions:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new")), key.NewBinding(key.WithKeys("h/l"), key.WithHelp("h/l", "page")), key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "archived")), key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")))
+		add(&short, &full, "n", "new", "create a new question")
+		add(&short, &full, "e", "edit", "edit the selected question")
+		if m.questions.archived {
+			add(&short, &full, "r", "restore", "restore the selected question (its subject must be active)")
+		} else {
+			add(&short, &full, "a", "archive", "archive the selected question")
+		}
+		add(&short, &full, "h/l", "page", "change page (also left/right, pgup/pgdn)")
+		if m.questions.archived {
+			add(&short, &full, "tab", "active", "switch to active questions")
+		} else {
+			add(&short, &full, "tab", "archived", "switch to archived questions")
+		}
+		add(&short, &full, "up/down", "", "move the selection (also k/j)")
+		add(&short, &full, "f", "", "cycle the subject filter")
+		add(&short, &full, "/", "", "search by question text")
+		add(&short, &full, "enter", "", "preview the selected question")
+		add(&short, &full, "esc", "back", "return to the dashboard")
+	case screenExamSetup:
+		add(&short, &full, "tab", "field", "move between fields (also shift+tab)")
+		add(&short, &full, "left/right", "adjust", "adjust the focused field, or toggle a checkbox field")
+		add(&short, &full, "space", "", "toggle the focused checkbox field")
+		add(&short, &full, "s", "begin", "start the exam")
+		add(&short, &full, "esc", "back", "return to the dashboard")
+	case screenExam:
+		if m.exam.navigator {
+			add(&short, &full, "up/down", "navigate", "move the highlighted question (also k/j)")
+			add(&short, &full, "enter", "jump", "jump to the highlighted question")
+			add(&short, &full, "esc/g", "close", "close the question navigator")
+		} else {
+			add(&short, &full, "a-d,1-9", "answer", "select an answer for the current question")
+			add(&short, &full, "n/p", "move", "move to the next/previous question (also left/right)")
+			add(&short, &full, "g", "navigator", "open the question navigator")
+			add(&short, &full, "s", "submit", "submit the exam")
+		}
+	case screenResults:
+		add(&short, &full, "left/right", "review", "browse the reviewed questions (also up/down, p/n, k/j)")
+		add(&short, &full, "b/esc", "back", "go back")
+	case screenHistory:
+		add(&short, &full, "up/down", "navigate", "move the selection (also k/j)")
+		if item, ok := selectedAttempt(m.history); ok && !item.Completed() {
+			add(&short, &full, "enter", "resume", "resume the selected attempt where you left off")
+		} else {
+			add(&short, &full, "enter", "review", "review the selected attempt")
+		}
+		add(&short, &full, "esc", "back", "return to the dashboard")
 	case screenForm:
-		bindings = []key.Binding{key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "field")), key.NewBinding(key.WithKeys("f2/f3"), key.WithHelp("f2/f3", "option +/-")), key.NewBinding(key.WithKeys("ctrl+s"), key.WithHelp("ctrl+s", "save")), key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "cancel"))}
-	default:
-		bindings = append(bindings, key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new")), key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "switch")), key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")))
+		add(&short, &full, "tab", "field", "move between fields (also shift+tab)")
+		if m.form != nil && m.form.kind == formQuestion {
+			add(&short, &full, "left/right", "", "change subject, or change the correct option")
+			add(&short, &full, "space", "", "toggle the correct option")
+			add(&short, &full, "f2/f3", "option +/-", "add or remove an answer option")
+		}
+		add(&short, &full, "ctrl+s", "save", "save and return")
+		add(&short, &full, "esc", "cancel", "discard changes and return")
 	}
-	return appKeyMap{bindings: bindings}
+	return appKeyMap{short: short, full: full}
 }
 
 type appKeyMap struct {
-	bindings []key.Binding
+	short []key.Binding
+	full  []key.Binding
 }
 
 func (k appKeyMap) ShortHelp() []key.Binding {
-	return k.bindings
+	return k.short
 }
 
 func (k appKeyMap) FullHelp() [][]key.Binding {
-	return [][]key.Binding{k.bindings}
+	return [][]key.Binding{k.full}
 }
 
 const (
@@ -1236,6 +1328,19 @@ func focusedLine(focused bool, label, value string) string {
 		return selectedStyle.Render(line)
 	}
 	return line
+}
+
+func completionLabel(reason domain.CompletionReason) string {
+	switch reason {
+	case domain.CompletionExpired:
+		return "time expired"
+	case domain.CompletionManual:
+		return "completed"
+	case "":
+		return "preview"
+	default:
+		return string(reason)
+	}
 }
 
 func boolLabel(value bool) string {
@@ -1344,6 +1449,15 @@ func answerForKey(question domain.QuestionSnapshot, pressed string) (string, boo
 		}
 	}
 	return "", false
+}
+
+func firstUnansweredIndex(attempt domain.ExamAttempt) int {
+	for index, question := range attempt.Questions {
+		if question.SelectedOptionID == "" {
+			return index
+		}
+	}
+	return 0
 }
 
 func unansweredCount(attempt domain.ExamAttempt) int {

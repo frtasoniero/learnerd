@@ -388,6 +388,9 @@ func TestModelQuestionPreviewAndHistoryNavigation(t *testing.T) {
 	}
 
 	attempt := testAttempt(time.Now())
+	completedAt := time.Now()
+	attempt.CompletedAt = &completedAt
+	attempt.CompletionReason = domain.CompletionManual
 	model.screen = screenHistory
 	model.history.items = []domain.ExamAttempt{attempt}
 	next, _ = model.Update(tea.KeyMsg{Type: tea.KeyEnter})
@@ -399,6 +402,50 @@ func TestModelQuestionPreviewAndHistoryNavigation(t *testing.T) {
 	model = next.(Model)
 	if model.screen != screenHistory || command == nil {
 		t.Fatalf("history review back = screen %v command %v, want history reload", model.screen, command)
+	}
+}
+
+func TestModelHistoryResumesInProgressAttempt(t *testing.T) {
+	model, _ := newTestModel(t)
+	attempt := testAttempt(time.Now().Add(10 * time.Minute))
+	attempt.Questions = append(attempt.Questions, domain.QuestionSnapshot{
+		OriginalQuestionID: "question-2",
+		Statement:          "Second question",
+		CorrectOptionID:    "option-a",
+		Options:            attempt.Questions[0].Options,
+	})
+	attempt.Questions[0].SelectedOptionID = "option-a"
+	model.screen = screenHistory
+	model.history.items = []domain.ExamAttempt{attempt}
+
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = next.(Model)
+	if model.screen != screenExam || command == nil {
+		t.Fatalf("resume in-progress attempt = screen %v command %v, want exam screen and tick command", model.screen, command)
+	}
+	if model.exam.attempt.ID != attempt.ID || model.exam.questionIndex != 1 {
+		t.Fatalf("resume in-progress attempt state = %#v, want question index 1", model.exam)
+	}
+}
+
+func TestModelHistoryResumeFinalizesExpiredAttempt(t *testing.T) {
+	model, store := newTestModel(t)
+	attempt := testAttempt(time.Now().Add(-time.Minute))
+	if err := store.SaveAttempt(context.Background(), attempt); err != nil {
+		t.Fatalf("SaveAttempt() error = %v", err)
+	}
+	model.screen = screenHistory
+	model.history.items = []domain.ExamAttempt{attempt}
+
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = next.(Model)
+	if model.screen != screenHistory || command == nil {
+		t.Fatalf("resume expired attempt = screen %v command %v, want finalize command", model.screen, command)
+	}
+	next, _ = model.Update(command())
+	model = next.(Model)
+	if model.screen != screenResults || model.results.attempt.CompletionReason != domain.CompletionExpired {
+		t.Fatalf("resume expired attempt finalize = %#v, want expired results", model.results)
 	}
 }
 
@@ -425,7 +472,7 @@ func TestModelViewsRenderMeaningfulScreenState(t *testing.T) {
 		t.Fatalf("navigator view = %q, want navigator state", view)
 	}
 	model.screen = screenHistory
-	if view := model.View(); !strings.Contains(view, "No completed exams yet.") {
+	if view := model.View(); !strings.Contains(view, "No exam attempts yet.") {
 		t.Fatalf("history view = %q, want empty-state message", view)
 	}
 	model.width = minimumWorkspaceWidth - 1
@@ -529,6 +576,16 @@ func TestModelCommandsLoadCreateAndArchiveStudyData(t *testing.T) {
 	restoredQuestion, ok := model.restoreQuestionCmd(questionID)().(questionSavedMsg)
 	if !ok || restoredQuestion.err != nil {
 		t.Fatalf("restoreQuestionCmd() = %#v", restoredQuestion)
+	}
+	blockedSubject, ok := model.archiveSubjectCmd(subject.ID)().(subjectSavedMsg)
+	if !ok || !errors.Is(blockedSubject.err, service.ErrSubjectHasActiveQuestions) {
+		t.Fatalf("archiveSubjectCmd() with active questions = %#v, want %v", blockedSubject, service.ErrSubjectHasActiveQuestions)
+	}
+	for _, question := range loadedQuestions.items {
+		result, ok := model.archiveQuestionCmd(question.ID)().(questionSavedMsg)
+		if !ok || result.err != nil {
+			t.Fatalf("archiveQuestionCmd(%s) = %#v", question.ID, result)
+		}
 	}
 	archivedSubject, ok := model.archiveSubjectCmd(subject.ID)().(subjectSavedMsg)
 	if !ok || archivedSubject.err != nil {
@@ -766,7 +823,7 @@ func TestModelScreenMetadataAndHelp(t *testing.T) {
 		wantCrumb string
 		wantKey   string
 	}{
-		{screenHome, "Dashboard", "Home", "navigate"},
+		{screenHome, "Dashboard", "Home  ·  v0.0.0-test", "navigate"},
 		{screenSubjects, "Subjects", "Home / Subjects", "new"},
 		{screenQuestions, "Question bank", "Home / Questions", "page"},
 		{screenExamSetup, "New exam", "Home / Take exam", "begin"},
@@ -800,7 +857,7 @@ func newTestModel(t *testing.T) (Model, *storage.Store) {
 	if err != nil {
 		t.Fatalf("service.New() error = %v", err)
 	}
-	return New(application), store
+	return New(application, "v0.0.0-test"), store
 }
 
 func createModelQuestion(ctx context.Context, model Model, subjectID string, index int) (domain.Question, error) {

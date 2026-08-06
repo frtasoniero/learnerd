@@ -16,11 +16,12 @@ import (
 
 // Workflow errors report invalid actions against subjects, questions, and attempts.
 var (
-	ErrSubjectArchived       = errors.New("subject is archived")
-	ErrInsufficientQuestions = errors.New("requested question count exceeds active questions")
-	ErrAttemptCompleted      = errors.New("exam attempt is already completed")
-	ErrQuestionIndex         = errors.New("question index is out of range")
-	ErrInvalidAnswer         = errors.New("selected answer does not belong to this question")
+	ErrSubjectArchived           = errors.New("subject is archived")
+	ErrSubjectHasActiveQuestions = errors.New("subject still has active questions")
+	ErrInsufficientQuestions     = errors.New("requested question count exceeds active questions")
+	ErrAttemptCompleted          = errors.New("exam attempt is already completed")
+	ErrQuestionIndex             = errors.New("question index is out of range")
+	ErrInvalidAnswer             = errors.New("selected answer does not belong to this question")
 )
 
 // Clock provides time to workflows that need deterministic tests.
@@ -154,10 +155,21 @@ func (s *Service) UpdateSubject(ctx context.Context, id, name, description strin
 }
 
 // ArchiveSubject removes a subject and its questions from new-exam eligibility.
+// A subject can only be archived once none of its questions are active, so
+// archive those questions first.
 func (s *Service) ArchiveSubject(ctx context.Context, id string) (domain.Subject, error) {
 	subject, err := s.store.FindSubject(ctx, id)
 	if err != nil {
 		return domain.Subject{}, err
+	}
+	questions, err := s.store.ListQuestions(ctx)
+	if err != nil {
+		return domain.Subject{}, fmt.Errorf("list questions: %w", err)
+	}
+	for _, question := range questions {
+		if question.SubjectID == id && question.Active() {
+			return domain.Subject{}, ErrSubjectHasActiveQuestions
+		}
 	}
 	subject.Archive(s.clock.Now().UTC())
 	if err := s.store.UpdateSubject(ctx, subject); err != nil {

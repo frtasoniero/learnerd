@@ -58,7 +58,7 @@ func runTUI(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "learnerd: initialize application: %v\n", err)
 		return 1
 	}
-	program := tea.NewProgram(tui.New(application), tea.WithAltScreen())
+	program := tea.NewProgram(tui.New(application, Version), tea.WithAltScreen())
 	if _, err := program.Run(); err != nil {
 		fmt.Fprintf(stderr, "learnerd: run TUI: %v\n", err)
 		return 1

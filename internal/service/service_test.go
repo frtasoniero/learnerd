@@ -115,6 +115,42 @@ func TestServiceSubjectLifecyclePreservesIdentityAndFiltersSortedResults(t *test
 	}
 }
 
+func TestServiceArchiveSubjectRequiresNoActiveQuestions(t *testing.T) {
+	ctx := context.Background()
+	service, _ := newTestService(t, time.Date(2026, time.August, 5, 9, 0, 0, 0, time.UTC), 42)
+	subject, err := service.CreateSubject(ctx, "Science", "")
+	if err != nil {
+		t.Fatalf("CreateSubject() error = %v", err)
+	}
+	first, err := createTestQuestion(ctx, service, subject.ID, 1)
+	if err != nil {
+		t.Fatalf("CreateQuestion() first error = %v", err)
+	}
+	second, err := createTestQuestion(ctx, service, subject.ID, 2)
+	if err != nil {
+		t.Fatalf("CreateQuestion() second error = %v", err)
+	}
+	if _, err := service.ArchiveSubject(ctx, subject.ID); !errors.Is(err, ErrSubjectHasActiveQuestions) {
+		t.Fatalf("ArchiveSubject() with active questions error = %v, want %v", err, ErrSubjectHasActiveQuestions)
+	}
+	if _, err := service.ArchiveQuestion(ctx, first.ID); err != nil {
+		t.Fatalf("ArchiveQuestion() first error = %v", err)
+	}
+	if _, err := service.ArchiveSubject(ctx, subject.ID); !errors.Is(err, ErrSubjectHasActiveQuestions) {
+		t.Fatalf("ArchiveSubject() with one active question error = %v, want %v", err, ErrSubjectHasActiveQuestions)
+	}
+	if _, err := service.ArchiveQuestion(ctx, second.ID); err != nil {
+		t.Fatalf("ArchiveQuestion() second error = %v", err)
+	}
+	archived, err := service.ArchiveSubject(ctx, subject.ID)
+	if err != nil {
+		t.Fatalf("ArchiveSubject() with no active questions error = %v", err)
+	}
+	if archived.Active() {
+		t.Fatalf("ArchiveSubject() = %#v, want archived subject", archived)
+	}
+}
+
 func TestNewCreatesServiceWithProductionDependencies(t *testing.T) {
 	store, err := storage.NewStore(t.TempDir())
 	if err != nil {
@@ -252,8 +288,12 @@ func TestServiceCreateAttemptRejectsArchivedSubject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateSubject() error = %v", err)
 	}
-	if _, err := createTestQuestion(ctx, service, subject.ID, 1); err != nil {
+	question, err := createTestQuestion(ctx, service, subject.ID, 1)
+	if err != nil {
 		t.Fatalf("CreateQuestion() error = %v", err)
+	}
+	if _, err := service.ArchiveQuestion(ctx, question.ID); err != nil {
+		t.Fatalf("ArchiveQuestion() error = %v", err)
 	}
 	if _, err := service.ArchiveSubject(ctx, subject.ID); err != nil {
 		t.Fatalf("ArchiveSubject() error = %v", err)
