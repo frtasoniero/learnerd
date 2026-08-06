@@ -1,0 +1,32 @@
+[
+  {
+    "id": "a0f3da7fa2241ae0848cfa4e2e96597f",
+    "name": "Astronomy",
+    "created_at": "2026-08-06T01:47:45.226750803Z",
+    "updated_at": "2026-08-06T01:47:45.226750803Z"
+  },
+  {
+    "id": "83440885f12da6e061cdf33ecbc1976e",
+    "name": "Ecology",
+    "created_at": "2026-08-06T01:47:45.226750803Z",
+    "updated_at": "2026-08-06T01:47:45.226750803Z"
+  },
+  {
+    "id": "e321aa028ce1bd5598593d49258c2a15",
+    "name": "World History",
+    "created_at": "2026-08-06T01:47:45.226750803Z",
+    "updated_at": "2026-08-06T01:47:45.226750803Z"
+  },
+  {
+    "id": "27cb4abb2fc467c7eca934aabf12508a",
+    "name": "Programming",
+    "created_at": "2026-08-06T01:47:45.226750803Z",
+    "updated_at": "2026-08-06T01:47:45.226750803Z"
+  },
+  {
+    "id": "e7a01095618f9a19969d5f7ac7523606",
+    "name": "Music Theory",
+    "created_at": "2026-08-06T01:47:45.226750803Z",
+    "updated_at": "2026-08-06T01:47:45.226750803Z"
+  }
+]
