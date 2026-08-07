@@ -1330,5 +1330,175 @@
     "correct_answers": 6,
     "incorrect_answers": 24,
     "unanswered_questions": 0
+  },
+  {
+    "id": "1ac605c6040bb28206844ec0371eb493",
+    "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+    "subject_name": "Ecology",
+    "created_at": "2026-08-06T18:08:24.200653987Z",
+    "started_at": "2026-08-06T18:08:24.200653987Z",
+    "completed_at": "2026-08-06T18:20:23.068269443Z",
+    "duration_seconds": 0,
+    "questions": [
+      {
+        "original_question_id": "fc9ba16c65a8d2b2477254b1b7f18da0",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 1: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "19d268325b19fe15b98cd809b42b4127",
+            "label": "A",
+            "text": "an invasive species"
+          },
+          {
+            "id": "4ac9811bf620ddb184edae50b0e3383e",
+            "label": "B",
+            "text": "a carbon cycle"
+          },
+          {
+            "id": "e46f1acf001d9b0fabda559779b3f135",
+            "label": "C",
+            "text": "a pollinator"
+          },
+          {
+            "id": "2f453946f386d5a5859b4324c541cd36",
+            "label": "D",
+            "text": "a renewable resource"
+          }
+        ],
+        "correct_option_id": "e46f1acf001d9b0fabda559779b3f135",
+        "explanation": "a pollinator is the intended Ecology concept for this practice question.",
+        "selected_option_id": "19d268325b19fe15b98cd809b42b4127"
+      },
+      {
+        "original_question_id": "ffc8479b4cd6bbfe1ca305bced46bb29",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 2: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "e2a1228a4b6fad1d36d8c276b67610a6",
+            "label": "A",
+            "text": "a habitat"
+          },
+          {
+            "id": "2a8248eb67ecba92ad47234dc0563a23",
+            "label": "B",
+            "text": "biodiversity"
+          },
+          {
+            "id": "1794ce869a6fdfc73726e33f1ddcc6b4",
+            "label": "C",
+            "text": "a biome"
+          },
+          {
+            "id": "96c46307f8d094250c36a6fc1e66e1a0",
+            "label": "D",
+            "text": "a watershed"
+          }
+        ],
+        "correct_option_id": "2a8248eb67ecba92ad47234dc0563a23",
+        "explanation": "biodiversity is the intended Ecology concept for this practice question.",
+        "selected_option_id": "2a8248eb67ecba92ad47234dc0563a23"
+      },
+      {
+        "original_question_id": "ecfc4d70ab03b9859b3ae453bd344caa",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 3: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "35619b0be5c0a881674b81f9c09a7616",
+            "label": "A",
+            "text": "a watershed"
+          },
+          {
+            "id": "7f4da9fe96aaaf5b15e3c7037afa4c3f",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "0f5e52a9c245e94ea2260c119374d6d4",
+            "label": "C",
+            "text": "biodiversity"
+          },
+          {
+            "id": "d6ee2315d03db13246f58c03a45fd52f",
+            "label": "D",
+            "text": "a carbon cycle"
+          }
+        ],
+        "correct_option_id": "35619b0be5c0a881674b81f9c09a7616",
+        "explanation": "a watershed is the intended Ecology concept for this practice question.",
+        "selected_option_id": "0f5e52a9c245e94ea2260c119374d6d4"
+      },
+      {
+        "original_question_id": "d42f0d197979b41391e22bb37a08f153",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 4: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "1d96b91a10bad258f9c54b1861e24da7",
+            "label": "A",
+            "text": "a watershed"
+          },
+          {
+            "id": "e31da78d337fd41498c2003b16d37055",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "ba293eac053658792645db6d86d46f92",
+            "label": "C",
+            "text": "a habitat"
+          },
+          {
+            "id": "1236bf08fe2b7da8a54e9ed7884246dc",
+            "label": "D",
+            "text": "biodiversity"
+          }
+        ],
+        "correct_option_id": "1236bf08fe2b7da8a54e9ed7884246dc",
+        "explanation": "biodiversity is the intended Ecology concept for this practice question.",
+        "selected_option_id": "1236bf08fe2b7da8a54e9ed7884246dc"
+      },
+      {
+        "original_question_id": "4871d038d4bf34f06cbad27c3d62dd67",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 5: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "ae9aafac9ee8aa3edcf474ea550051d3",
+            "label": "A",
+            "text": "biodiversity"
+          },
+          {
+            "id": "0e2d084c004b5ab03ac30e394e91f038",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "5be182ff54b87f0dbab264d40ea0053b",
+            "label": "C",
+            "text": "a carbon cycle"
+          },
+          {
+            "id": "e6bda3c0d70882f41ab7752803134650",
+            "label": "D",
+            "text": "a habitat"
+          }
+        ],
+        "correct_option_id": "ae9aafac9ee8aa3edcf474ea550051d3",
+        "explanation": "biodiversity is the intended Ecology concept for this practice question.",
+        "selected_option_id": "ae9aafac9ee8aa3edcf474ea550051d3"
+      }
+    ],
+    "completion_reason": "manual",
+    "correct_answers": 3,
+    "incorrect_answers": 2,
+    "unanswered_questions": 0
   }
 ]
