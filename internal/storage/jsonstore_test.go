@@ -44,6 +44,40 @@ func TestStoreCreateAndReloadSubjects(t *testing.T) {
 	}
 }
 
+func TestStoreThemeDefaultsAndPersists(t *testing.T) {
+	ctx := context.Background()
+	store, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewStore() error = %v", err)
+	}
+	if theme, err := store.LoadTheme(ctx); err != nil || theme != domain.ThemeBlue {
+		t.Fatalf("LoadTheme() = (%q, %v), want blue", theme, err)
+	}
+	if err := store.SaveTheme(ctx, domain.ThemeDracula); err != nil {
+		t.Fatalf("SaveTheme() error = %v", err)
+	}
+	theme, err := store.LoadTheme(ctx)
+	if err != nil || theme != domain.ThemeDracula {
+		t.Fatalf("LoadTheme() = (%q, %v), want dracula", theme, err)
+	}
+}
+
+func TestStoreAcceptsAllSupportedThemes(t *testing.T) {
+	store, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewStore() error = %v", err)
+	}
+	for _, theme := range []domain.Theme{domain.ThemeBlue, domain.ThemeDracula, domain.ThemeNord, domain.ThemeCatppuccin, domain.ThemeGruvbox} {
+		if err := store.SaveTheme(context.Background(), theme); err != nil {
+			t.Fatalf("SaveTheme(%q) error = %v", theme, err)
+		}
+		got, err := store.LoadTheme(context.Background())
+		if err != nil || got != theme {
+			t.Fatalf("LoadTheme() = (%q, %v), want %q", got, err, theme)
+		}
+	}
+}
+
 func TestStoreUpdateQuestionAndArchiveWithoutDeletion(t *testing.T) {
 	ctx := context.Background()
 	store, err := NewStore(t.TempDir())

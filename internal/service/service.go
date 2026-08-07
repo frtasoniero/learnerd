@@ -113,6 +113,17 @@ func (s *Service) GetDashboard(ctx context.Context) (Dashboard, error) {
 	return dashboard, nil
 }
 
+// LoadTheme returns the persisted UI theme.
+func (s *Service) LoadTheme(ctx context.Context) (domain.Theme, error) { return s.store.LoadTheme(ctx) }
+
+// SaveTheme validates and persists the UI theme.
+func (s *Service) SaveTheme(ctx context.Context, theme domain.Theme) error {
+	if !theme.Valid() {
+		return fmt.Errorf("unsupported theme %q", theme)
+	}
+	return s.store.SaveTheme(ctx, theme)
+}
+
 // CreateSubject validates and persists a new active subject.
 func (s *Service) CreateSubject(ctx context.Context, name, description string) (domain.Subject, error) {
 	id, err := s.newID()

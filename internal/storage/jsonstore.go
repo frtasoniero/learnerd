@@ -19,7 +19,12 @@ const (
 	subjectsFile  = "subjects.json"
 	questionsFile = "questions.json"
 	attemptsFile  = "attempts.json"
+	settingsFile  = "settings.json"
 )
+
+type settings struct {
+	Theme domain.Theme `json:"theme"`
+}
 
 // Store persists application data in separate atomically written JSON files.
 type Store struct {
@@ -246,6 +251,29 @@ func (s *Store) SaveAttempt(ctx context.Context, attempt domain.ExamAttempt) err
 		return fmt.Errorf("save attempt: %w", err)
 	}
 	return nil
+}
+
+// LoadTheme returns the saved theme, defaulting to Blue.
+func (s *Store) LoadTheme(ctx context.Context) (domain.Theme, error) {
+	value, err := readJSON[settings](ctx, s.path(settingsFile))
+	if err != nil {
+		return domain.ThemeBlue, fmt.Errorf("load settings: %w", err)
+	}
+	if value.Theme == "" {
+		return domain.ThemeBlue, nil
+	}
+	if !value.Theme.Valid() {
+		return domain.ThemeBlue, fmt.Errorf("unsupported theme %q", value.Theme)
+	}
+	return value.Theme, nil
+}
+
+// SaveTheme persists the selected UI theme.
+func (s *Store) SaveTheme(ctx context.Context, theme domain.Theme) error {
+	if !theme.Valid() {
+		return fmt.Errorf("unsupported theme %q", theme)
+	}
+	return s.writeJSON(ctx, settingsFile, settings{Theme: theme})
 }
 
 func (s *Store) path(name string) string {

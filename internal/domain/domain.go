@@ -10,6 +10,28 @@ import (
 	"time"
 )
 
+// Theme identifies the color palette used by the terminal interface.
+type Theme string
+
+// Supported UI themes.
+const (
+	ThemeBlue       Theme = "blue"
+	ThemeDracula    Theme = "dracula"
+	ThemeNord       Theme = "nord"
+	ThemeCatppuccin Theme = "catppuccin"
+	ThemeGruvbox    Theme = "gruvbox"
+)
+
+// Valid reports whether the theme is supported.
+func (t Theme) Valid() bool {
+	switch t {
+	case ThemeBlue, ThemeDracula, ThemeNord, ThemeCatppuccin, ThemeGruvbox:
+		return true
+	default:
+		return false
+	}
+}
+
 // Validation errors identify invalid subject, question, option, and exam data.
 var (
 	ErrEmptySubjectName       = errors.New("subject name cannot be empty")

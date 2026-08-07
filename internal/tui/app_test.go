@@ -25,6 +25,36 @@ func TestModelHomeStartsExamSetup(t *testing.T) {
 	}
 }
 
+func TestModelSettingsChangesAndPersistsTheme(t *testing.T) {
+	model, store := newTestModel(t)
+	model.home.selected = 4
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = next.(Model)
+	if model.screen != screenSettings || command == nil {
+		t.Fatalf("settings navigation = screen %v command %v", model.screen, command)
+	}
+	if message := command(); message == nil {
+		t.Fatal("theme load command returned nil")
+	}
+	next, _ = model.Update(tea.KeyMsg{Type: tea.KeyDown})
+	model = next.(Model)
+	if model.settings.selected != 1 {
+		t.Fatalf("theme selection = %d, want Dracula", model.settings.selected)
+	}
+	next, command = model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = next.(Model)
+	if model.theme != domain.ThemeDracula || command == nil {
+		t.Fatalf("theme selection = %q command %v", model.theme, command)
+	}
+	if message := command(); message == nil {
+		t.Fatal("theme save command returned nil")
+	}
+	reloaded, err := store.LoadTheme(context.Background())
+	if err != nil || reloaded != domain.ThemeDracula {
+		t.Fatalf("persisted theme = (%q, %v), want dracula", reloaded, err)
+	}
+}
+
 func TestModelHomeRoutesEachMenuSelection(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -35,7 +65,8 @@ func TestModelHomeRoutesEachMenuSelection(t *testing.T) {
 		{name: "questions", selected: 1, wantScreen: screenQuestions},
 		{name: "subjects", selected: 2, wantScreen: screenSubjects},
 		{name: "history", selected: 3, wantScreen: screenHistory},
-		{name: "quit", selected: 4, wantScreen: screenHome, wantQuit: true},
+		{name: "settings", selected: 4, wantScreen: screenSettings},
+		{name: "quit", selected: 5, wantScreen: screenHome, wantQuit: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -92,6 +123,19 @@ func TestModelSetupAdjustsQuestionCountAndDuration(t *testing.T) {
 	model = next.(Model)
 	if got := model.setup.durationMinutes; got != 25 {
 		t.Fatalf("duration minutes = %d, want 25", got)
+	}
+}
+
+func TestModelSetupAllowsOneQuestionWhenFewerThanFiveAreAvailable(t *testing.T) {
+	model, _ := newTestModel(t)
+	model.setup = newSetupState()
+	next, _ := model.Update(setupMsg{
+		subjects:  []domain.Subject{{ID: "subject-1", Name: "History"}},
+		available: map[string]int{"subject-1": 1},
+	})
+	model = next.(Model)
+	if model.setup.questionCount != 1 {
+		t.Fatalf("question count = %d, want 1", model.setup.questionCount)
 	}
 }
 
@@ -169,10 +213,11 @@ func TestModelStartExamValidatesEverySetupConstraint(t *testing.T) {
 	model.setup.subjects = []domain.Subject{{ID: "subject-1", Name: "History"}}
 	model.setup.available = map[string]int{"subject-1": 10}
 	model.setup.questionCount = 1
+	model.err = ""
 	next, command = model.startExam()
 	model = next.(Model)
-	if command != nil || model.err != "Question count must be a positive multiple of 5." {
-		t.Fatalf("start invalid count = error %q command %v", model.err, command)
+	if command == nil || model.err != "" {
+		t.Fatalf("start one-question exam = error %q command %v", model.err, command)
 	}
 	model.setup.questionCount = 5
 	model.setup.durationMinutes = 1
@@ -254,6 +299,20 @@ func TestModelExamAnswerAndManualSubmission(t *testing.T) {
 	model = next.(Model)
 	if model.screen != screenResults || model.results.attempt.CompletionReason != domain.CompletionManual {
 		t.Fatalf("manual submission = screen %v, reason %q", model.screen, model.results.attempt.CompletionReason)
+	}
+}
+
+func TestModelExamProgressTracksAnsweredQuestionsNotPosition(t *testing.T) {
+	model, _ := newTestModel(t)
+	attempt := testAttempt(time.Now().Add(time.Minute))
+	attempt.Questions = append(attempt.Questions, attempt.Questions[0], attempt.Questions[0], attempt.Questions[0], attempt.Questions[0])
+	attempt.Questions[0].SelectedOptionID = "option-a"
+	model.screen = screenExam
+	model.exam = examState{attempt: attempt, questionIndex: 4}
+
+	view := model.viewExam()
+	if !strings.Contains(view, "20%") || strings.Contains(view, "100%") {
+		t.Fatalf("exam progress = %q, want 20%% after one answer regardless of position", view)
 	}
 }
 
@@ -495,6 +554,10 @@ func TestTUIHelpersCoverBoundaryBehavior(t *testing.T) {
 	if setup.questionCount != 5 {
 		t.Fatalf("adjusted question count = %d, want 5", setup.questionCount)
 	}
+	setup.adjustQuestionCount(-1)
+	if setup.questionCount != 1 {
+		t.Fatalf("adjusted question count = %d, want 1", setup.questionCount)
+	}
 
 	if formatDuration(0) != "untimed" || formatDuration(-time.Second) != "00:00" || formatDuration(65*time.Second) != "01:05" {
 		t.Fatal("formatDuration() returned unexpected values")
@@ -505,7 +568,7 @@ func TestTUIHelpersCoverBoundaryBehavior(t *testing.T) {
 	if clampIndex(-1, 2) != 0 || clampIndex(3, 2) != 1 || wrapIndex(-1, 2) != 1 || wrapIndex(3, 2) != 1 {
 		t.Fatal("index helpers returned unexpected values")
 	}
-	if progressLine(0, 0) != "" || !strings.Contains(progressLine(1, 2), "##########") || boolLabel(true) != "On" || boolLabel(false) != "Off" {
+	if progressLine(0, 0) != "" || !strings.Contains(progressLine(1, 2), "██████████") || !strings.Contains(progressLine(1, 2), "50%") || boolLabel(true) != "On" || boolLabel(false) != "Off" {
 		t.Fatal("display helpers returned unexpected values")
 	}
 	question := testAttempt(time.Now()).Questions[0]

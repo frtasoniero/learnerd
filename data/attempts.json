@@ -1500,5 +1500,682 @@
     "correct_answers": 3,
     "incorrect_answers": 2,
     "unanswered_questions": 0
+  },
+  {
+    "id": "98568754d9cb10dcaf874ca18f756b14",
+    "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+    "subject_name": "Ecology",
+    "created_at": "2026-08-07T01:55:09.129796293Z",
+    "started_at": "2026-08-07T01:55:09.129796293Z",
+    "completed_at": "2026-08-07T01:55:46.035560867Z",
+    "duration_seconds": 1800,
+    "deadline": "2026-08-07T02:25:09.129796293Z",
+    "questions": [
+      {
+        "original_question_id": "abe4ec35e163ce51960ec2bde5b90e1a",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 24: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "497c39bac50674afd3c0b3717fa1945a",
+            "label": "D",
+            "text": "a habitat"
+          },
+          {
+            "id": "34b988de21e8cb629aa9ecd6ed5c832b",
+            "label": "B",
+            "text": "a keystone species"
+          },
+          {
+            "id": "4c89d84a427be9cbca665961e9b2d480",
+            "label": "A",
+            "text": "a food web"
+          },
+          {
+            "id": "3a437916325a2e0ca5e6e5c4a8a02cfe",
+            "label": "C",
+            "text": "a pollinator"
+          }
+        ],
+        "correct_option_id": "34b988de21e8cb629aa9ecd6ed5c832b",
+        "explanation": "a keystone species is the intended Ecology concept for this practice question.",
+        "selected_option_id": "4c89d84a427be9cbca665961e9b2d480"
+      },
+      {
+        "original_question_id": "01db3894a9c195611d4ca7f9738363da",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 20: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "da67f7cdfcd875b311cd27e423b91bac",
+            "label": "D",
+            "text": "a biome"
+          },
+          {
+            "id": "d147d763c4de53fe4388528e674aef06",
+            "label": "A",
+            "text": "a renewable resource"
+          },
+          {
+            "id": "253dbb3130525e6f9c7afcda03008e19",
+            "label": "B",
+            "text": "a pollinator"
+          },
+          {
+            "id": "19ec4eda873d9a2984ecae1f7694849e",
+            "label": "C",
+            "text": "biodiversity"
+          }
+        ],
+        "correct_option_id": "253dbb3130525e6f9c7afcda03008e19",
+        "explanation": "a pollinator is the intended Ecology concept for this practice question.",
+        "selected_option_id": "d147d763c4de53fe4388528e674aef06"
+      },
+      {
+        "original_question_id": "d42f0d197979b41391e22bb37a08f153",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 4: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "1d96b91a10bad258f9c54b1861e24da7",
+            "label": "A",
+            "text": "a watershed"
+          },
+          {
+            "id": "ba293eac053658792645db6d86d46f92",
+            "label": "C",
+            "text": "a habitat"
+          },
+          {
+            "id": "e31da78d337fd41498c2003b16d37055",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "1236bf08fe2b7da8a54e9ed7884246dc",
+            "label": "D",
+            "text": "biodiversity"
+          }
+        ],
+        "correct_option_id": "1236bf08fe2b7da8a54e9ed7884246dc",
+        "explanation": "biodiversity is the intended Ecology concept for this practice question.",
+        "selected_option_id": "1d96b91a10bad258f9c54b1861e24da7"
+      },
+      {
+        "original_question_id": "7e199dd13693d94e6ced6ccc8ef841c0",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 29: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "38141067bb2b4043f057c9ebb325f7ef",
+            "label": "B",
+            "text": "a watershed"
+          },
+          {
+            "id": "27eb57dd8f1d2b8f40f643a40cea07bb",
+            "label": "D",
+            "text": "a habitat"
+          },
+          {
+            "id": "aa7ae1f342e4e26b2d6c79ac18a57c03",
+            "label": "C",
+            "text": "a renewable resource"
+          },
+          {
+            "id": "0fce8fe1af4dccb8913352ba95a25991",
+            "label": "A",
+            "text": "a carbon cycle"
+          }
+        ],
+        "correct_option_id": "aa7ae1f342e4e26b2d6c79ac18a57c03",
+        "explanation": "a renewable resource is the intended Ecology concept for this practice question.",
+        "selected_option_id": "0fce8fe1af4dccb8913352ba95a25991"
+      },
+      {
+        "original_question_id": "8edac8047ac95c64ad2d32b97d46b8ef",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 30: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "80ef82871b5e0a2fcde2269ce6125c6c",
+            "label": "D",
+            "text": "an invasive species"
+          },
+          {
+            "id": "000450147139aaffb0912a9e771e0a88",
+            "label": "A",
+            "text": "a biome"
+          },
+          {
+            "id": "c3f3b7239cf3c417185dea4089d8c741",
+            "label": "C",
+            "text": "a renewable resource"
+          },
+          {
+            "id": "a9bf24feaf420d78d2cb48f72ee570b8",
+            "label": "B",
+            "text": "a food web"
+          }
+        ],
+        "correct_option_id": "a9bf24feaf420d78d2cb48f72ee570b8",
+        "explanation": "a food web is the intended Ecology concept for this practice question.",
+        "selected_option_id": "000450147139aaffb0912a9e771e0a88"
+      }
+    ],
+    "completion_reason": "manual",
+    "correct_answers": 0,
+    "incorrect_answers": 5,
+    "unanswered_questions": 0
+  },
+  {
+    "id": "faa262ade1089e3ffec51aa71a9a1b6d",
+    "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+    "subject_name": "Music Theory",
+    "created_at": "2026-08-07T02:01:36.301762032Z",
+    "started_at": "2026-08-07T02:01:36.301762032Z",
+    "completed_at": "2026-08-07T02:01:59.817535319Z",
+    "duration_seconds": 1800,
+    "deadline": "2026-08-07T02:31:36.301762032Z",
+    "questions": [
+      {
+        "original_question_id": "4c2c8f76c385977c947ef0d3d4714c1d",
+        "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+        "subject_name": "Music Theory",
+        "statement": "Music Theory practice question 20: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "d30b82b9875948f79fb89e9750839739",
+            "label": "A",
+            "text": "a tempo"
+          },
+          {
+            "id": "af799292e97c6afdd0258057387afd2f",
+            "label": "C",
+            "text": "a melody"
+          },
+          {
+            "id": "18fde15ce845a55e557f71b955f3f183",
+            "label": "B",
+            "text": "a rest"
+          },
+          {
+            "id": "174b7922ecc278dc6ed770d1b3e25589",
+            "label": "D",
+            "text": "a cadence"
+          }
+        ],
+        "correct_option_id": "18fde15ce845a55e557f71b955f3f183",
+        "explanation": "a rest is the intended Music Theory concept for this practice question.",
+        "selected_option_id": "d30b82b9875948f79fb89e9750839739"
+      },
+      {
+        "original_question_id": "e7a6a9513e60f3a7702855a4b6de5314",
+        "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+        "subject_name": "Music Theory",
+        "statement": "Music Theory practice question 7: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "7f209115fc1edacff5cf30912554a723",
+            "label": "C",
+            "text": "a scale"
+          },
+          {
+            "id": "cf9f3c1c2d855d559167da72fa31d3e4",
+            "label": "D",
+            "text": "a harmony"
+          },
+          {
+            "id": "3be694ae0393f0ac82434244a68e9c10",
+            "label": "A",
+            "text": "a chord"
+          },
+          {
+            "id": "67c04ceff8635397fe6d4cc28dd29edb",
+            "label": "B",
+            "text": "a tempo"
+          }
+        ],
+        "correct_option_id": "cf9f3c1c2d855d559167da72fa31d3e4",
+        "explanation": "a harmony is the intended Music Theory concept for this practice question.",
+        "selected_option_id": "cf9f3c1c2d855d559167da72fa31d3e4"
+      },
+      {
+        "original_question_id": "085fbe241cd215537be8b3169961e9db",
+        "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+        "subject_name": "Music Theory",
+        "statement": "Music Theory practice question 11: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "86128676074b85bbc793c80549f97155",
+            "label": "A",
+            "text": "a scale"
+          },
+          {
+            "id": "d36cfced1e37f349a3e400dc1dc78f48",
+            "label": "D",
+            "text": "a melody"
+          },
+          {
+            "id": "500c269f4d61b0c346c1da04b7a5fedc",
+            "label": "C",
+            "text": "a key signature"
+          },
+          {
+            "id": "58840e57ca4e56a3149b5372d0d95a18",
+            "label": "B",
+            "text": "a cadence"
+          }
+        ],
+        "correct_option_id": "d36cfced1e37f349a3e400dc1dc78f48",
+        "explanation": "a melody is the intended Music Theory concept for this practice question.",
+        "selected_option_id": "500c269f4d61b0c346c1da04b7a5fedc"
+      },
+      {
+        "original_question_id": "16e4edabf379a49d8ce4dd542ad95995",
+        "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+        "subject_name": "Music Theory",
+        "statement": "Music Theory practice question 17: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "0c01db9ff540c24b0c48bb6f341b769b",
+            "label": "B",
+            "text": "a chord"
+          },
+          {
+            "id": "1021f96682cc05a697c0074911488ab3",
+            "label": "D",
+            "text": "a measure"
+          },
+          {
+            "id": "e23ab933968578053d694f683ba3b04f",
+            "label": "A",
+            "text": "a cadence"
+          },
+          {
+            "id": "00bd68bb1a79e36ee3ebef72f6c0b8a8",
+            "label": "C",
+            "text": "a harmony"
+          }
+        ],
+        "correct_option_id": "e23ab933968578053d694f683ba3b04f",
+        "explanation": "a cadence is the intended Music Theory concept for this practice question.",
+        "selected_option_id": "e23ab933968578053d694f683ba3b04f"
+      },
+      {
+        "original_question_id": "3094f9e7ee868da869edd525d88f5412",
+        "subject_id": "e7a01095618f9a19969d5f7ac7523606",
+        "subject_name": "Music Theory",
+        "statement": "Music Theory practice question 2: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "977b6c0773eba6b3cde90ee4ef82cb42",
+            "label": "C",
+            "text": "a scale"
+          },
+          {
+            "id": "cacc2ed81a4c780f7211cfd114de4866",
+            "label": "A",
+            "text": "a rhythm"
+          },
+          {
+            "id": "4aae622aad9a62b46910a859cb48ffe1",
+            "label": "D",
+            "text": "a harmony"
+          },
+          {
+            "id": "7cc3df6f96d2176971408fb64ce69047",
+            "label": "B",
+            "text": "a measure"
+          }
+        ],
+        "correct_option_id": "7cc3df6f96d2176971408fb64ce69047",
+        "explanation": "a measure is the intended Music Theory concept for this practice question.",
+        "selected_option_id": "4aae622aad9a62b46910a859cb48ffe1"
+      }
+    ],
+    "completion_reason": "manual",
+    "correct_answers": 2,
+    "incorrect_answers": 3,
+    "unanswered_questions": 0
+  },
+  {
+    "id": "d9ae31d9f75f6801b750fd7b1b997c3f",
+    "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+    "subject_name": "World History",
+    "created_at": "2026-08-07T02:02:26.060550756Z",
+    "started_at": "2026-08-07T02:02:26.060550756Z",
+    "duration_seconds": 1800,
+    "deadline": "2026-08-07T02:32:26.060550756Z",
+    "questions": [
+      {
+        "original_question_id": "9c20bf6777dac2976b692ea8ae69da24",
+        "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+        "subject_name": "World History",
+        "statement": "World History practice question 17: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "c4e7c0fcf52abd8b36bc56393c743873",
+            "label": "A",
+            "text": "the United Nations"
+          },
+          {
+            "id": "8b71cdfc8cb08016582c17181a962473",
+            "label": "C",
+            "text": "a republic"
+          },
+          {
+            "id": "ac66514ca678f31e3c90800e3be1732b",
+            "label": "B",
+            "text": "the Industrial Revolution"
+          },
+          {
+            "id": "368c45720dee982ee33a09cf04a952a7",
+            "label": "D",
+            "text": "the Silk Road"
+          }
+        ],
+        "correct_option_id": "368c45720dee982ee33a09cf04a952a7",
+        "explanation": "the Silk Road is the intended World History concept for this practice question."
+      },
+      {
+        "original_question_id": "b2b5a67f2762fe442e758d31c4e4a21e",
+        "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+        "subject_name": "World History",
+        "statement": "World History practice question 29: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "fef792b5a866f6227f9cdb2880a9d391",
+            "label": "D",
+            "text": "an empire"
+          },
+          {
+            "id": "04a873cf58f10e3926e5c00617946aea",
+            "label": "C",
+            "text": "a republic"
+          },
+          {
+            "id": "c5c3fba34701712a29ad1cb827c5ea4f",
+            "label": "A",
+            "text": "the Renaissance"
+          },
+          {
+            "id": "f4f5d7265cffb484f708e052046fd180",
+            "label": "B",
+            "text": "the Industrial Revolution"
+          }
+        ],
+        "correct_option_id": "fef792b5a866f6227f9cdb2880a9d391",
+        "explanation": "an empire is the intended World History concept for this practice question."
+      },
+      {
+        "original_question_id": "56fbb802b387c777acaf60e27cd0fcd4",
+        "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+        "subject_name": "World History",
+        "statement": "World History practice question 25: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "c3dd0c5032a6fdfeea4d874bd68b902d",
+            "label": "D",
+            "text": "the Magna Carta"
+          },
+          {
+            "id": "cd382744bb6438a73efa3bc8fd02c991",
+            "label": "A",
+            "text": "the printing press"
+          },
+          {
+            "id": "ad608c1f6f3f4da95c44a82437cf8e13",
+            "label": "C",
+            "text": "the Enlightenment"
+          },
+          {
+            "id": "2a61cc2ab5cbe29ab0b79f0f7644ac63",
+            "label": "B",
+            "text": "the United Nations"
+          }
+        ],
+        "correct_option_id": "ad608c1f6f3f4da95c44a82437cf8e13",
+        "explanation": "the Enlightenment is the intended World History concept for this practice question."
+      },
+      {
+        "original_question_id": "f0dc41b4507ab36a561261bf84f12435",
+        "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+        "subject_name": "World History",
+        "statement": "World History practice question 10: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "bf47bd759cb34d89d5078603c9451eef",
+            "label": "D",
+            "text": "the printing press"
+          },
+          {
+            "id": "e096fe39f21a5867b9075fe445c89a39",
+            "label": "B",
+            "text": "a treaty"
+          },
+          {
+            "id": "eebc5b1527ad1bb664f3a6994e854394",
+            "label": "C",
+            "text": "the Magna Carta"
+          },
+          {
+            "id": "f40f8f7d05dd2dc3a39b357db12b2d43",
+            "label": "A",
+            "text": "the Industrial Revolution"
+          }
+        ],
+        "correct_option_id": "eebc5b1527ad1bb664f3a6994e854394",
+        "explanation": "the Magna Carta is the intended World History concept for this practice question."
+      },
+      {
+        "original_question_id": "60591565f0cf55453440660572db2f01",
+        "subject_id": "e321aa028ce1bd5598593d49258c2a15",
+        "subject_name": "World History",
+        "statement": "World History practice question 19: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "59f2298a9943c1afa41b9e225c2fe0b9",
+            "label": "B",
+            "text": "the Industrial Revolution"
+          },
+          {
+            "id": "51b10f8950042161447b0f43e98bd409",
+            "label": "D",
+            "text": "the Magna Carta"
+          },
+          {
+            "id": "4d3a784567b1f5ef1a4270384803114b",
+            "label": "C",
+            "text": "a treaty"
+          },
+          {
+            "id": "58071ef58e5115f0d11202ec93336135",
+            "label": "A",
+            "text": "the Silk Road"
+          }
+        ],
+        "correct_option_id": "59f2298a9943c1afa41b9e225c2fe0b9",
+        "explanation": "the Industrial Revolution is the intended World History concept for this practice question."
+      }
+    ],
+    "correct_answers": 0,
+    "incorrect_answers": 0,
+    "unanswered_questions": 0
+  },
+  {
+    "id": "0078b10c41cffb8a2182713fbd02e901",
+    "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+    "subject_name": "Ecology",
+    "created_at": "2026-08-07T02:08:33.717965319Z",
+    "started_at": "2026-08-07T02:08:33.717965319Z",
+    "completed_at": "2026-08-07T02:09:03.408018752Z",
+    "duration_seconds": 1800,
+    "deadline": "2026-08-07T02:38:33.717965319Z",
+    "questions": [
+      {
+        "original_question_id": "4871d038d4bf34f06cbad27c3d62dd67",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 5: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "0e2d084c004b5ab03ac30e394e91f038",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "e6bda3c0d70882f41ab7752803134650",
+            "label": "D",
+            "text": "a habitat"
+          },
+          {
+            "id": "ae9aafac9ee8aa3edcf474ea550051d3",
+            "label": "A",
+            "text": "biodiversity"
+          },
+          {
+            "id": "5be182ff54b87f0dbab264d40ea0053b",
+            "label": "C",
+            "text": "a carbon cycle"
+          }
+        ],
+        "correct_option_id": "ae9aafac9ee8aa3edcf474ea550051d3",
+        "explanation": "biodiversity is the intended Ecology concept for this practice question.",
+        "selected_option_id": "ae9aafac9ee8aa3edcf474ea550051d3"
+      },
+      {
+        "original_question_id": "a1b937b36e5ce414eb42cf74b41c15e8",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 9: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "8da6b231aee14370b1adc55f218894df",
+            "label": "D",
+            "text": "a carbon cycle"
+          },
+          {
+            "id": "e3af0efc25fea819c77b2f37f201b683",
+            "label": "A",
+            "text": "a food web"
+          },
+          {
+            "id": "612fa170d9fb522789847db9277a904d",
+            "label": "C",
+            "text": "a renewable resource"
+          },
+          {
+            "id": "ec4e44e693b23149a46e49b542bd51e2",
+            "label": "B",
+            "text": "a biome"
+          }
+        ],
+        "correct_option_id": "8da6b231aee14370b1adc55f218894df",
+        "explanation": "a carbon cycle is the intended Ecology concept for this practice question.",
+        "selected_option_id": "612fa170d9fb522789847db9277a904d"
+      },
+      {
+        "original_question_id": "11136955f8c60484b359ba224313a210",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 11: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "541629410ac51aaed1c5ae74b8f6b1d2",
+            "label": "D",
+            "text": "biodiversity"
+          },
+          {
+            "id": "9e36f5c63d9c80ac9a43ac281d9aea48",
+            "label": "C",
+            "text": "a food web"
+          },
+          {
+            "id": "bac6b157567717f48c3241716890660b",
+            "label": "A",
+            "text": "a watershed"
+          },
+          {
+            "id": "ef455756ea6b49add1903967edb73815",
+            "label": "B",
+            "text": "a biome"
+          }
+        ],
+        "correct_option_id": "bac6b157567717f48c3241716890660b",
+        "explanation": "a watershed is the intended Ecology concept for this practice question.",
+        "selected_option_id": "541629410ac51aaed1c5ae74b8f6b1d2"
+      },
+      {
+        "original_question_id": "2e97a5de9350cafbe6009ea94fd5be57",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 23: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "d3bc301e49f272e6bd64505e975261af",
+            "label": "D",
+            "text": "a food web"
+          },
+          {
+            "id": "3d2a67e280b313412100f1de454d9d0a",
+            "label": "C",
+            "text": "a habitat"
+          },
+          {
+            "id": "9931665e19e3eb4c9a0939e163d8aa2d",
+            "label": "A",
+            "text": "a pollinator"
+          },
+          {
+            "id": "769729699da6fe2913407f92153547a2",
+            "label": "B",
+            "text": "biodiversity"
+          }
+        ],
+        "correct_option_id": "3d2a67e280b313412100f1de454d9d0a",
+        "explanation": "a habitat is the intended Ecology concept for this practice question.",
+        "selected_option_id": "9931665e19e3eb4c9a0939e163d8aa2d"
+      },
+      {
+        "original_question_id": "ecfc4d70ab03b9859b3ae453bd344caa",
+        "subject_id": "83440885f12da6e061cdf33ecbc1976e",
+        "subject_name": "Ecology",
+        "statement": "Ecology practice question 3: Which option names a key concept in this topic?",
+        "options": [
+          {
+            "id": "0f5e52a9c245e94ea2260c119374d6d4",
+            "label": "C",
+            "text": "biodiversity"
+          },
+          {
+            "id": "7f4da9fe96aaaf5b15e3c7037afa4c3f",
+            "label": "B",
+            "text": "a biome"
+          },
+          {
+            "id": "d6ee2315d03db13246f58c03a45fd52f",
+            "label": "D",
+            "text": "a carbon cycle"
+          },
+          {
+            "id": "35619b0be5c0a881674b81f9c09a7616",
+            "label": "A",
+            "text": "a watershed"
+          }
+        ],
+        "correct_option_id": "35619b0be5c0a881674b81f9c09a7616",
+        "explanation": "a watershed is the intended Ecology concept for this practice question.",
+        "selected_option_id": "35619b0be5c0a881674b81f9c09a7616"
+      }
+    ],
+    "completion_reason": "manual",
+    "correct_answers": 2,
+    "incorrect_answers": 3,
+    "unanswered_questions": 0
   }
 ]

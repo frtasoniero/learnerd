@@ -38,9 +38,16 @@ type AttemptRepository interface {
 	SaveAttempt(ctx context.Context, attempt domain.ExamAttempt) error
 }
 
+// SettingsRepository persists user interface preferences.
+type SettingsRepository interface {
+	LoadTheme(ctx context.Context) (domain.Theme, error)
+	SaveTheme(ctx context.Context, theme domain.Theme) error
+}
+
 // Store combines the data operations required by the application services.
 type Store interface {
 	SubjectRepository
 	QuestionRepository
 	AttemptRepository
+	SettingsRepository
 }

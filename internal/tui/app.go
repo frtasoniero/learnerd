@@ -30,6 +30,7 @@ const (
 	screenResults
 	screenHistory
 	screenForm
+	screenSettings
 )
 
 type confirmAction int
@@ -62,7 +63,11 @@ type Model struct {
 	err      string
 	showHelp bool
 	help     help.Model
+	theme    domain.Theme
+	settings settingsState
 }
+
+type settingsState struct{ selected int }
 
 type homeState struct {
 	selected  int
@@ -222,6 +227,11 @@ type attemptFinalizedMsg struct {
 
 type tickMsg time.Time
 
+type themeMsg struct {
+	theme domain.Theme
+	err   error
+}
+
 // New creates a root Bubble Tea model. It starts on the home screen.
 func New(application *service.Service, version string) Model {
 	search := textinput.New()
@@ -232,6 +242,7 @@ func New(application *service.Service, version string) Model {
 		service: application,
 		version: version,
 		screen:  screenHome,
+		theme:   domain.ThemeBlue,
 		help:    help.New(),
 		questions: questionState{
 			search:    search,
@@ -257,6 +268,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.err = userError(message.err)
 		} else {
 			m.home.dashboard = message.dashboard
+		}
+		return m, nil
+	case themeMsg:
+		if message.err != nil {
+			m.err = userError(message.err)
+		} else {
+			m.theme = message.theme
+			m.settings.selected = themeIndex(message.theme)
+			applyTheme(m.theme)
 		}
 		return m, nil
 	case subjectsMsg:
@@ -287,6 +307,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.setup.subjects = message.subjects
 			m.setup.available = message.available
 			m.setup.selectedSubject = clampIndex(m.setup.selectedSubject, len(message.subjects))
+			m.setup.normalizeQuestionCount()
 		}
 		return m, nil
 	case attemptsMsg:
@@ -384,6 +405,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateHistory(msg)
 	case screenForm:
 		return m.updateForm(msg)
+	case screenSettings:
+		return m.updateSettings(msg)
 	}
 	return m, nil
 }
@@ -413,9 +436,42 @@ func (m Model) updateHome(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case 3:
 			m.screen = screenHistory
 			return m, m.loadAttemptsCmd()
+		case 4:
+			m.screen = screenSettings
+			m.settings.selected = themeIndex(m.theme)
+			return m, m.loadThemeCmd()
 		default:
 			return m, tea.Quit
 		}
+	}
+	return m, nil
+}
+
+func (m Model) updateSettings(msg tea.Msg) (tea.Model, tea.Cmd) {
+	keyMsg, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch keyMsg.String() {
+	case "esc":
+		m.screen = screenHome
+		return m, m.loadDashboardCmd()
+	case "up", "k", "down", "j":
+		delta := 1
+		if keyMsg.String() == "up" || keyMsg.String() == "k" {
+			delta = -1
+		}
+		m.settings.selected = wrapIndex(m.settings.selected+delta, len(themeNames))
+	case "left", "right":
+		delta := 1
+		if keyMsg.String() == "left" {
+			delta = -1
+		}
+		m.settings.selected = wrapIndex(m.settings.selected+delta, len(themeNames))
+	case "enter", " ":
+		m.theme = themeAt(m.settings.selected)
+		applyTheme(m.theme)
+		return m, m.saveThemeCmd(m.theme)
 	}
 	return m, nil
 }
@@ -717,8 +773,8 @@ func (m Model) startExam() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	count := m.setup.questionCount
-	if count <= 0 || count%examSetupStep != 0 {
-		m.err = "Question count must be a positive multiple of 5."
+	if count != 1 && (count <= 0 || count%examSetupStep != 0) {
+		m.err = "Question count must be 1 or a positive multiple of 5."
 		return m, nil
 	}
 	minutes := m.setup.durationMinutes
@@ -802,6 +858,17 @@ func (m Model) loadAttemptsCmd() tea.Cmd {
 	}
 }
 
+func (m Model) loadThemeCmd() tea.Cmd {
+	return func() tea.Msg {
+		theme, err := m.service.LoadTheme(context.Background())
+		return themeMsg{theme: theme, err: err}
+	}
+}
+
+func (m Model) saveThemeCmd(theme domain.Theme) tea.Cmd {
+	return func() tea.Msg { return themeMsg{theme: theme, err: m.service.SaveTheme(context.Background(), theme)} }
+}
+
 func (m Model) createAttemptCmd(config domain.ExamConfig) tea.Cmd {
 	return func() tea.Msg {
 		attempt, err := m.service.CreateAttempt(context.Background(), config)
@@ -883,6 +950,8 @@ func (m Model) View() string {
 		content = m.viewHistory()
 	case screenForm:
 		content = m.form.view()
+	case screenSettings:
+		content = m.viewSettings()
 	}
 	m.help.ShowAll = m.showHelp
 	if m.screen == screenExam {
@@ -965,6 +1034,8 @@ func (m Model) pageTitle() string {
 		return "Exam history"
 	case screenForm:
 		return "Editor"
+	case screenSettings:
+		return "Settings"
 	}
 	return "Learnerd"
 }
@@ -977,6 +1048,14 @@ func (m Model) viewHome() string {
 	}
 	for index, item := range homeItems {
 		lines = append(lines, menuLine(index == m.home.selected, item))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewSettings() string {
+	lines := []string{sectionStyle.Render("Appearance"), mutedStyle.Render("Choose the color theme for Learnerd."), ""}
+	for index, theme := range themeNames {
+		lines = append(lines, menuLine(index == m.settings.selected, theme))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -1078,7 +1157,8 @@ func (m Model) viewExam() string {
 		selected := option.ID == question.SelectedOptionID
 		lines = append(lines, answerLine(selected, option.Label, option.Text))
 	}
-	lines = append(lines, "", progressLine(m.exam.questionIndex+1, len(m.exam.attempt.Questions)))
+	answered := len(m.exam.attempt.Questions) - unansweredCount(m.exam.attempt)
+	lines = append(lines, "", progressLine(answered, len(m.exam.attempt.Questions)))
 	return strings.Join(lines, "\n")
 }
 
@@ -1163,6 +1243,8 @@ func (m Model) breadcrumb() string {
 		return "Home / History"
 	case screenForm:
 		return "Editor"
+	case screenSettings:
+		return "Home / Settings"
 	}
 	return ""
 }
@@ -1252,6 +1334,10 @@ func (m Model) keyMap() appKeyMap {
 			add(&short, &full, "enter", "review", "review the selected attempt")
 		}
 		add(&short, &full, "esc", "back", "return to the dashboard")
+	case screenSettings:
+		add(&short, &full, "up/down", "navigate", "choose a theme")
+		add(&short, &full, "enter", "select", "apply the selected theme")
+		add(&short, &full, "esc", "back", "return to the dashboard")
 	case screenForm:
 		add(&short, &full, "tab", "field", "move between fields (also shift+tab)")
 		if m.form != nil && m.form.kind == formQuestion {
@@ -1286,7 +1372,7 @@ const (
 	examSetupStep          = 5
 )
 
-var homeItems = []string{"Take exam", "Manage questions", "Manage subjects", "Exam history", "Quit"}
+var homeItems = []string{"Take exam", "Manage questions", "Manage subjects", "Exam history", "Settings", "Quit"}
 
 var (
 	workspaceStyle = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("240"))
@@ -1302,6 +1388,52 @@ var (
 	correctStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("42")).Bold(true)
 	incorrectStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
 )
+
+func applyTheme(theme domain.Theme) {
+	p := palettes[theme]
+	if p.border == "" {
+		p = palettes[domain.ThemeBlue]
+	}
+	workspaceStyle = workspaceStyle.BorderForeground(lipgloss.Color(p.border))
+	examPanelStyle = examPanelStyle.BorderForeground(lipgloss.Color(p.panel))
+	titleStyle = titleStyle.Foreground(lipgloss.Color(p.title))
+	sectionStyle = sectionStyle.Foreground(lipgloss.Color(p.accent))
+	selectedStyle = selectedStyle.Foreground(lipgloss.Color(p.selectedFG)).Background(lipgloss.Color(p.selectedBG))
+	mutedStyle = mutedStyle.Foreground(lipgloss.Color(p.muted))
+	successStyle = successStyle.Foreground(lipgloss.Color(p.success))
+	errorStyle = errorStyle.Foreground(lipgloss.Color(p.error))
+	warningStyle = warningStyle.Foreground(lipgloss.Color(p.warning))
+	correctStyle = correctStyle.Foreground(lipgloss.Color(p.success))
+	incorrectStyle = incorrectStyle.Foreground(lipgloss.Color(p.error))
+}
+
+type themePalette struct{ border, panel, title, accent, selectedFG, selectedBG, muted, success, error, warning string }
+
+var palettes = map[domain.Theme]themePalette{
+	domain.ThemeBlue:       {"240", "39", "45", "39", "230", "27", "244", "42", "196", "214"},
+	domain.ThemeDracula:    {"61", "141", "212", "141", "231", "61", "103", "84", "203", "228"},
+	domain.ThemeNord:       {"110", "109", "152", "110", "231", "60", "103", "108", "174", "215"},
+	domain.ThemeCatppuccin: {"147", "183", "189", "147", "231", "97", "102", "151", "211", "222"},
+	domain.ThemeGruvbox:    {"136", "166", "214", "208", "230", "94", "243", "142", "167", "214"},
+}
+
+var themeNames = []string{"Blue (Default)", "Dracula", "Nord", "Catppuccin", "Gruvbox"}
+
+func themeIndex(theme domain.Theme) int {
+	for index, candidate := range []domain.Theme{domain.ThemeBlue, domain.ThemeDracula, domain.ThemeNord, domain.ThemeCatppuccin, domain.ThemeGruvbox} {
+		if theme == candidate {
+			return index
+		}
+	}
+	return 0
+}
+func themeAt(index int) domain.Theme {
+	themes := []domain.Theme{domain.ThemeBlue, domain.ThemeDracula, domain.ThemeNord, domain.ThemeCatppuccin, domain.ThemeGruvbox}
+	if index >= 0 && index < len(themes) {
+		return themes[index]
+	}
+	return domain.ThemeBlue
+}
 
 func menuLine(selected bool, text string) string {
 	if selected {
@@ -1354,8 +1486,10 @@ func progressLine(current, total int) string {
 	if total == 0 {
 		return ""
 	}
+	current = min(total, max(0, current))
 	filled := current * 20 / total
-	return "Progress " + strings.Repeat("#", filled) + strings.Repeat("-", 20-filled)
+	percentage := current * 100 / total
+	return fmt.Sprintf("Progress [%s%s] %3d%%", strings.Repeat("█", filled), strings.Repeat("░", 20-filled), percentage)
 }
 
 func formatDuration(duration time.Duration) string {
@@ -1381,7 +1515,15 @@ func completionDuration(attempt domain.ExamAttempt) string {
 
 func (s *setupState) adjustQuestionCount(direction int) {
 	maximum := s.maximumQuestionCount()
-	if maximum < examSetupStep {
+	if maximum == 0 {
+		return
+	}
+	if direction < 0 && s.questionCount == examSetupStep {
+		s.questionCount = 1
+		return
+	}
+	if direction > 0 && s.questionCount == 1 {
+		s.questionCount = min(maximum, examSetupStep)
 		return
 	}
 	s.questionCount = min(maximum, max(examSetupStep, s.questionCount+direction*examSetupStep))
@@ -1389,17 +1531,25 @@ func (s *setupState) adjustQuestionCount(direction int) {
 
 func (s *setupState) normalizeQuestionCount() {
 	maximum := s.maximumQuestionCount()
-	if maximum < examSetupStep {
+	if maximum == 0 {
+		s.questionCount = 0
 		return
 	}
-	s.questionCount = min(maximum, max(examSetupStep, s.questionCount))
+	if s.questionCount == 1 {
+		return
+	}
+	s.questionCount = min(maximum, max(examSetupStep, s.questionCount/examSetupStep*examSetupStep))
 }
 
 func (s setupState) maximumQuestionCount() int {
 	if s.selectedSubject < 0 || s.selectedSubject >= len(s.subjects) {
 		return 0
 	}
-	return s.available[s.subjects[s.selectedSubject].ID] / examSetupStep * examSetupStep
+	available := s.available[s.subjects[s.selectedSubject].ID]
+	if available > 0 && available < examSetupStep {
+		return 1
+	}
+	return available / examSetupStep * examSetupStep
 }
 
 func compact(value string, limit int) string {

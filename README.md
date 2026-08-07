@@ -75,7 +75,7 @@ Explicit flags take precedence over environment values. Run `learnerd --help` or
 - Create, edit, archive, and restore subjects. Subject names are unique case-insensitively, including archived subjects. A subject can only be archived once none of its questions are active.
 - Create, edit, archive, restore, filter, search, and preview questions. Restoring a question requires its subject to be active first.
 - Maintain dynamic question options with one stable correct answer.
-- Generate one-subject exams with question counts and time limits selected in five-step increments, optional question and option randomization, and an untimed option.
+- Generate one-subject exams with one-question or five-step question counts, time limits selected in five-minute increments, optional question and option randomization, and an untimed option.
 - Change answers, move between questions, use a navigator, submit early, or finish automatically on expiry.
 - Resume an unfinished exam from Exam History, picking up at the first unanswered question with any time limit still counting down; attempts whose time limit passed while the app was closed are finalized as expired automatically.
 - Review each completed exam, including its time limit, elapsed time, and every answer from immutable question snapshots.
@@ -138,6 +138,7 @@ It creates the directory as needed and stores three JSON collections:
 subjects.json
 questions.json
 attempts.json
+settings.json
 ```
 
 Every write serializes JSON to a temporary file, synchronizes it, and atomically renames it into place. Invalid or malformed files are reported as user-facing errors rather than being silently replaced.
@@ -156,11 +157,11 @@ Active subjects: 3  Active questions: 9  Completed exams: 2
   Quit
 ```
 
-Global navigation uses arrow keys or `j` and `k`, `enter` to select, `esc` to go back, `?` for contextual help, `q` to quit when not editing text, and `ctrl+c` to quit safely.
+Global navigation uses arrow keys or `j` and `k`, `enter` to select, `esc` to go back, `?` for contextual help, `q` to quit when not editing text, and `ctrl+c` to quit safely. The **Settings** screen lets you choose between the **Blue (Default)**, **Dracula**, **Nord**, **Catppuccin**, and **Gruvbox** themes.
 
 Subject and question management use `n` for new, `e` for edit, `a` for archive, `r` for restore in archived views, and `tab` to switch active and archived lists. Question management additionally uses `f` to cycle subject filters, `/` to search, `h` and `l` or left and right arrows to change pages, and `enter` to preview a complete question.
 
-New Exam uses `tab` and `shift+tab` to select setup rows. Use left and right arrows to choose the subject, change the question count in increments of five, or change the time limit in increments of five minutes. Question counts are limited by the selected subject's active questions; a time limit of `0` is untimed. Use the space bar to toggle question or option randomization, `s` to begin, and `esc` to return home.
+New Exam uses `tab` and `shift+tab` to select setup rows. Use left and right arrows to choose the subject, change the question count between `1` and increments of five, or change the time limit in increments of five minutes. Question counts are limited by the selected subject's active questions; a time limit of `0` is untimed. Use the space bar to toggle question or option randomization, `s` to begin, and `esc` to return home.
 
 Forms use `tab` and `shift+tab` to move fields, `ctrl+s` to save, and `esc` to cancel. Question forms use `f2` to add an option, `f3` to remove the final option, and left/right while focused on the selector to choose the subject or correct option.
 
@@ -233,4 +234,4 @@ Learnerd is distributed under the [MIT License](LICENSE).
 - Add multi-subject exams and richer question tags.
 - Add data export/import and backups.
 - Add an explicit subject selector to history reporting.
-- Add configurable themes and accessibility preferences.
+- Add additional accessibility preferences.
