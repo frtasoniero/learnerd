@@ -50,6 +50,7 @@ func newQuestionForm(subjects []domain.Subject, question domain.Question) *formS
 		kind:        formQuestion,
 		question:    question,
 		subjects:    append([]domain.Subject(nil), subjects...),
+		focus:       1,
 		statement:   newArea("Question statement", 58, 4),
 		explanation: newArea("Optional explanation", 58, 3),
 	}
@@ -72,6 +73,7 @@ func newQuestionForm(subjects []domain.Subject, question domain.Question) *formS
 
 func newArea(placeholder string, width, height int) textarea.Model {
 	area := textarea.New()
+	area.Prompt = ""
 	area.Placeholder = placeholder
 	area.SetWidth(width)
 	area.SetHeight(height)
@@ -296,10 +298,8 @@ func (f *formState) resize(width int) {
 func (f formState) view() string {
 	if f.kind == formSubject {
 		return strings.Join([]string{
-			sectionStyle.Render("Subject editor"),
 			focusedLine(f.focus == 0, "Name", f.name.View()),
-			focusedLine(f.focus == 1, "Description", f.description.View()),
-			mutedStyle.Render("Ctrl+S saves this subject."),
+			areaField(f.focus == 1, "Description", f.description),
 		}, "\n\n")
 	}
 	subjectName := "No active subject"
@@ -313,9 +313,8 @@ func (f formState) view() string {
 		}
 	}
 	lines := []string{
-		sectionStyle.Render("Question editor"),
 		focusedLine(f.focus == 0, "Subject", subjectName),
-		focusedLine(f.focus == 1, "Statement", f.statement.View()),
+		areaField(f.focus == 1, "Statement", f.statement),
 	}
 	for index, input := range f.options {
 		lines = append(lines, focusedLine(f.focus == index+2, "Option "+optionLabel(index), input.View()))
@@ -323,10 +322,17 @@ func (f formState) view() string {
 	correct := optionLabel(f.correct)
 	lines = append(lines,
 		focusedLine(f.focus == f.correctField(), "Correct option", correct),
-		focusedLine(f.focus == f.explanationField(), "Explanation", f.explanation.View()),
-		mutedStyle.Render("F2 adds an option, F3 removes the final option, Ctrl+S saves."),
+		areaField(f.focus == f.explanationField(), "Explanation", f.explanation),
 	)
 	return strings.Join(lines, "\n\n")
+}
+
+func areaField(focused bool, label string, area textarea.Model) string {
+	value := area.View()
+	if focused {
+		value = areaFocusStyle.Render(value)
+	}
+	return label + ":\n" + value
 }
 
 func newSetupState() setupState {

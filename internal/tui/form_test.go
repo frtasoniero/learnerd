@@ -136,8 +136,11 @@ func TestSubjectFormSaveResizeAndView(t *testing.T) {
 	if model.form.name.Width != 40 || model.form.description.Width() > 40 {
 		t.Fatalf("resize() widths = (%d, %d), want input width 40 and bounded textarea width", model.form.name.Width, model.form.description.Width())
 	}
-	if view := model.form.view(); !strings.Contains(view, "Subject editor") || !strings.Contains(view, "Ctrl+S saves this subject.") {
-		t.Fatalf("subject form view = %q, want editor content", view)
+	if view := model.form.view(); !strings.Contains(view, "Name:") || !strings.Contains(view, "Description:") {
+		t.Fatalf("subject form view = %q, want subject fields", view)
+	}
+	if view := model.form.view(); !strings.Contains(view, "Description:\n") {
+		t.Fatalf("subject form view = %q, want description label above textarea", view)
 	}
 
 	next, command := model.updateForm(tea.KeyMsg{Type: tea.KeyCtrlS})
@@ -157,8 +160,8 @@ func TestSubjectFormSaveResizeAndView(t *testing.T) {
 
 func TestQuestionFormViewAndOptionLabels(t *testing.T) {
 	form := newQuestionForm([]domain.Subject{{ID: "subject-1", Name: "History"}}, domain.Question{SubjectID: "subject-1"})
-	if view := form.view(); !strings.Contains(view, "Question editor") || !strings.Contains(view, "Correct option") {
-		t.Fatalf("question form view = %q, want editor content", view)
+	if view := form.view(); !strings.Contains(view, "Statement:") || !strings.Contains(view, "Correct option") {
+		t.Fatalf("question form view = %q, want question fields", view)
 	}
 	if optionLabel(0) != "A" || optionLabel(25) != "Z" || optionLabel(26) != "27" {
 		t.Fatalf("optionLabel() returned unexpected labels")

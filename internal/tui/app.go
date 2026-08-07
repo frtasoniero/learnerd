@@ -28,6 +28,8 @@ const (
 	screenExamSetup
 	screenExam
 	screenResults
+	screenQuestionPreview
+	screenSubjectPreview
 	screenHistory
 	screenForm
 	screenSettings
@@ -49,15 +51,17 @@ type Model struct {
 	width   int
 	height  int
 
-	home      homeState
-	subjects  subjectState
-	questions questionState
-	setup     setupState
-	exam      examState
-	results   resultsState
-	history   historyState
-	form      *formState
-	confirm   *confirmation
+	home           homeState
+	subjects       subjectState
+	questions      questionState
+	setup          setupState
+	exam           examState
+	results        resultsState
+	preview        domain.Question
+	subjectPreview domain.Subject
+	history        historyState
+	form           *formState
+	confirm        *confirmation
 
 	status   string
 	err      string
@@ -379,7 +383,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if keyMsg.String() == "ctrl+c" {
 			return m, tea.Quit
 		}
-		if m.screen != screenForm && m.confirm == nil && keyMsg.String() == "?" {
+		if m.confirm == nil && keyMsg.String() == "?" {
 			m.showHelp = !m.showHelp
 			return m, nil
 		}
@@ -406,6 +410,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateExam(msg)
 	case screenResults:
 		return m.updateResults(msg)
+	case screenQuestionPreview:
+		return m.updateQuestionPreview(msg)
+	case screenSubjectPreview:
+		return m.updateSubjectPreview(msg)
 	case screenHistory:
 		return m.updateHistory(msg)
 	case screenForm:
@@ -502,11 +510,16 @@ func (m Model) updateSubjects(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.screen = screenForm
 		m.form = newSubjectForm(domain.Subject{})
 		return m, m.form.focusField()
-	case "e", "enter":
+	case "e":
 		if item, ok := selectedSubject(m.subjects); ok {
 			m.screen = screenForm
 			m.form = newSubjectForm(item)
 			return m, m.form.focusField()
+		}
+	case "enter":
+		if item, ok := selectedSubject(m.subjects); ok {
+			m.screen = screenSubjectPreview
+			m.subjectPreview = item
 		}
 	case "a":
 		if !m.subjects.archived {
@@ -572,15 +585,17 @@ func (m Model) updateQuestions(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.screen = screenForm
 		m.form = newQuestionForm(m.questions.subjects, domain.Question{})
+		return m, m.form.focusField()
 	case "e":
 		if item, ok := selectedQuestion(m.questions); ok {
 			m.screen = screenForm
 			m.form = newQuestionForm(m.questions.subjects, item)
+			return m, m.form.focusField()
 		}
 	case "enter":
 		if item, ok := selectedQuestion(m.questions); ok {
-			m.screen = screenResults
-			m.results = resultsState{attempt: previewAttempt(item), returnScreen: screenQuestions}
+			m.screen = screenQuestionPreview
+			m.preview = item
 		}
 	case "a":
 		if !m.questions.archived {
@@ -594,6 +609,32 @@ func (m Model) updateQuestions(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, m.restoreQuestionCmd(item.ID)
 			}
 		}
+	}
+	return m, nil
+}
+
+func (m Model) updateQuestionPreview(msg tea.Msg) (tea.Model, tea.Cmd) {
+	keyMsg, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch keyMsg.String() {
+	case "esc", "b":
+		m.screen = screenQuestions
+		return m, m.loadQuestionsCmd()
+	}
+	return m, nil
+}
+
+func (m Model) updateSubjectPreview(msg tea.Msg) (tea.Model, tea.Cmd) {
+	keyMsg, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	switch keyMsg.String() {
+	case "esc", "b":
+		m.screen = screenSubjects
+		return m, m.loadSubjectsCmd(m.subjects.archived)
 	}
 	return m, nil
 }
@@ -951,6 +992,10 @@ func (m Model) View() string {
 		content = m.viewExam()
 	case screenResults:
 		content = m.viewResults()
+	case screenQuestionPreview:
+		content = m.viewQuestionPreview()
+	case screenSubjectPreview:
+		content = m.viewSubjectPreview()
 	case screenHistory:
 		content = m.viewHistory()
 	case screenForm:
@@ -1035,10 +1080,26 @@ func (m Model) pageTitle() string {
 		return "New exam"
 	case screenResults:
 		return "Exam results"
+	case screenQuestionPreview:
+		return "Question preview"
+	case screenSubjectPreview:
+		return "Subject preview"
 	case screenHistory:
 		return "Exam history"
 	case screenForm:
-		return "Editor"
+		if m.form == nil {
+			return "Editor"
+		}
+		if m.form.kind == formQuestion {
+			if m.form.question.ID == "" {
+				return "New question"
+			}
+			return "Edit question"
+		}
+		if m.form.original.ID == "" {
+			return "New subject"
+		}
+		return "Edit subject"
 	case screenSettings:
 		return "Settings"
 	}
@@ -1208,23 +1269,92 @@ func (m Model) viewResults() string {
 	return strings.Join(lines, "\n")
 }
 
+func (m Model) viewQuestionPreview() string {
+	question := m.preview
+	lines := []string{sectionStyle.Render("Question information")}
+	if question.SubjectID != "" {
+		subject := question.SubjectID
+		for _, item := range m.questions.subjects {
+			if item.ID == question.SubjectID {
+				subject = item.Name
+				break
+			}
+		}
+		lines = append(lines, mutedStyle.Render("Subject: "+subject))
+	}
+	lines = append(lines, "", question.Statement, "")
+	for _, option := range question.Options {
+		line := fmt.Sprintf("%s. %s", option.Label, option.Text)
+		if option.ID == question.CorrectOptionID {
+			lines = append(lines, correctStyle.Render(line+"  [correct answer]"))
+		} else {
+			lines = append(lines, line)
+		}
+	}
+	if question.Explanation != "" {
+		lines = append(lines, "", sectionStyle.Render("Explanation"), question.Explanation)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewSubjectPreview() string {
+	subject := m.subjectPreview
+	status := "Active"
+	if !subject.Active() {
+		status = "Archived"
+	}
+	lines := []string{
+		sectionStyle.Render("Subject information"),
+		mutedStyle.Render("Status: " + status),
+		"",
+		subject.Name,
+	}
+	if subject.Description != "" {
+		lines = append(lines, "", sectionStyle.Render("Description"), subject.Description)
+	}
+	return strings.Join(lines, "\n")
+}
+
 func (m Model) viewHistory() string {
 	lines := []string{sectionStyle.Render("Exam history")}
 	if len(m.history.items) == 0 {
 		return strings.Join(append(lines, mutedStyle.Render("No exam attempts yet.")), "\n")
 	}
+	subjectWidth := 12
+	for _, attempt := range m.history.items {
+		subjectWidth = max(subjectWidth, min(24, lipgloss.Width(attempt.SubjectName)))
+	}
 	for index, attempt := range m.history.items {
 		date := attempt.CreatedAt.Local().Format("2006-01-02 15:04")
-		var text string
+		score := "—"
+		questions := ""
+		status := "in progress"
 		if attempt.Completed() {
-			text = fmt.Sprintf("%s  %s  %.0f%% (%d/%d)  %s", date, attempt.SubjectName, attempt.Score(), attempt.CorrectAnswers, len(attempt.Questions), completionLabel(attempt.CompletionReason))
+			score = fmt.Sprintf("%.0f%%", attempt.Score())
+			questions = fmt.Sprintf("%d/%d", attempt.CorrectAnswers, len(attempt.Questions))
+			status = completionLabel(attempt.CompletionReason)
 		} else {
 			answered := len(attempt.Questions) - unansweredCount(attempt)
-			text = fmt.Sprintf("%s  %s  in progress (%d/%d answered)", date, attempt.SubjectName, answered, len(attempt.Questions))
+			questions = fmt.Sprintf("%d/%d answered", answered, len(attempt.Questions))
 		}
-		lines = append(lines, menuLine(index == m.history.selected, text))
+		row := strings.Join([]string{
+			padColumn(date, 16),
+			padColumn(compact(attempt.SubjectName, subjectWidth), subjectWidth),
+			padColumn(score, 6),
+			padColumn(questions, 16),
+			status,
+		}, "  ")
+		if index == m.history.selected {
+			lines = append(lines, selectedStyle.Render("> "+row))
+		} else {
+			lines = append(lines, "  "+row)
+		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+func padColumn(value string, width int) string {
+	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
 }
 
 func (m Model) breadcrumb() string {
@@ -1244,10 +1374,20 @@ func (m Model) breadcrumb() string {
 		return "Exam in progress"
 	case screenResults:
 		return "Results"
+	case screenQuestionPreview:
+		return "Home / Questions"
+	case screenSubjectPreview:
+		return "Home / Subjects"
 	case screenHistory:
 		return "Home / History"
 	case screenForm:
-		return "Editor"
+		if m.form == nil {
+			return "Editor"
+		}
+		if m.form.kind == formQuestion {
+			return "Home / Questions"
+		}
+		return "Home / Subjects"
 	case screenSettings:
 		return "Home / Settings"
 	}
@@ -1268,8 +1408,8 @@ func (m Model) keyMap() appKeyMap {
 	}
 
 	var short, full []key.Binding
+	add(&short, &full, "?", "help", "toggle this help panel")
 	if m.screen != screenForm {
-		add(&short, &full, "?", "help", "toggle this help panel")
 		add(&short, &full, "q", "quit", "quit the application")
 	}
 
@@ -1279,7 +1419,8 @@ func (m Model) keyMap() appKeyMap {
 		add(&short, &full, "enter", "select", "open the highlighted menu item")
 	case screenSubjects:
 		add(&short, &full, "n", "new", "create a new subject")
-		add(&short, &full, "e", "edit", "edit the selected subject (also enter)")
+		add(&short, &full, "e", "edit", "edit the selected subject")
+		add(&short, &full, "enter", "view", "view the selected subject")
 		if m.subjects.archived {
 			add(&short, &full, "r", "restore", "restore the selected subject")
 		} else {
@@ -1331,6 +1472,10 @@ func (m Model) keyMap() appKeyMap {
 	case screenResults:
 		add(&short, &full, "left/right", "review", "browse the reviewed questions (also up/down, p/n, k/j)")
 		add(&short, &full, "b/esc", "back", "go back")
+	case screenQuestionPreview:
+		add(&short, &full, "b/esc", "back", "return to the question bank")
+	case screenSubjectPreview:
+		add(&short, &full, "b/esc", "back", "return to the subject list")
 	case screenHistory:
 		add(&short, &full, "up/down", "navigate", "move the selection (also k/j)")
 		if item, ok := selectedAttempt(m.history); ok && !item.Completed() {
@@ -1385,7 +1530,8 @@ var (
 	examPanelStyle = lipgloss.NewStyle().Padding(1, 2).Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("39"))
 	titleStyle     = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("45"))
 	sectionStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("39"))
-	selectedStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("230")).Background(lipgloss.Color("27")).Padding(0, 1)
+	selectedStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("230"))
+	areaFocusStyle = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("39")).Padding(0, 1)
 	mutedStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
 	successStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("42"))
 	errorStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
@@ -1403,7 +1549,8 @@ func applyTheme(theme domain.Theme) {
 	examPanelStyle = examPanelStyle.BorderForeground(lipgloss.Color(p.panel))
 	titleStyle = titleStyle.Foreground(lipgloss.Color(p.title))
 	sectionStyle = sectionStyle.Foreground(lipgloss.Color(p.accent))
-	selectedStyle = selectedStyle.Foreground(lipgloss.Color(p.selectedFG)).Background(lipgloss.Color(p.selectedBG))
+	selectedStyle = selectedStyle.Foreground(lipgloss.Color(p.accent))
+	areaFocusStyle = areaFocusStyle.BorderForeground(lipgloss.Color(p.accent))
 	mutedStyle = mutedStyle.Foreground(lipgloss.Color(p.muted))
 	successStyle = successStyle.Foreground(lipgloss.Color(p.success))
 	errorStyle = errorStyle.Foreground(lipgloss.Color(p.error))
@@ -1412,14 +1559,14 @@ func applyTheme(theme domain.Theme) {
 	incorrectStyle = incorrectStyle.Foreground(lipgloss.Color(p.error))
 }
 
-type themePalette struct{ border, panel, title, accent, selectedFG, selectedBG, muted, success, error, warning string }
+type themePalette struct{ border, panel, title, accent, muted, success, error, warning string }
 
 var palettes = map[domain.Theme]themePalette{
-	domain.ThemeBlue:       {"240", "39", "45", "39", "230", "27", "244", "42", "196", "214"},
-	domain.ThemeDracula:    {"61", "141", "212", "141", "231", "61", "103", "84", "203", "228"},
-	domain.ThemeNord:       {"110", "109", "152", "110", "231", "60", "103", "108", "174", "215"},
-	domain.ThemeCatppuccin: {"147", "183", "189", "147", "231", "97", "102", "151", "211", "222"},
-	domain.ThemeGruvbox:    {"136", "166", "214", "208", "230", "94", "243", "142", "167", "214"},
+	domain.ThemeBlue:       {"240", "39", "45", "39", "244", "42", "196", "214"},
+	domain.ThemeDracula:    {"61", "141", "212", "141", "103", "84", "203", "228"},
+	domain.ThemeNord:       {"110", "109", "152", "110", "103", "108", "174", "215"},
+	domain.ThemeCatppuccin: {"147", "183", "189", "147", "102", "151", "211", "222"},
+	domain.ThemeGruvbox:    {"136", "166", "214", "208", "243", "142", "167", "214"},
 }
 
 var themeNames = []string{"Blue (Default)", "Dracula", "Nord", "Catppuccin", "Gruvbox"}
@@ -1450,7 +1597,7 @@ func menuLine(selected bool, text string) string {
 func answerLine(selected bool, label, text string) string {
 	prefix := fmt.Sprintf("%s. %s", label, text)
 	if selected {
-		return selectedStyle.Render("[selected] " + prefix)
+		return selectedStyle.Render("▶ " + prefix)
 	}
 	return fmt.Sprintf("          %s", prefix)
 }
@@ -1462,7 +1609,7 @@ func metric(label string, value int) string {
 func focusedLine(focused bool, label, value string) string {
 	line := fmt.Sprintf("%-22s %s", label+":", value)
 	if focused {
-		return selectedStyle.Render(line)
+		return selectedStyle.Render("▶ " + line)
 	}
 	return line
 }

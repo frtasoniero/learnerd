@@ -25,6 +25,74 @@ func TestModelHomeStartsExamSetup(t *testing.T) {
 	}
 }
 
+func TestModelFormHelpCanBeToggled(t *testing.T) {
+	model, _ := newTestModel(t)
+	model.screen = screenForm
+	model.form = newQuestionForm([]domain.Subject{{ID: "subject-1", Name: "History"}}, domain.Question{})
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")})
+	updated := next.(Model)
+	if command != nil || !updated.showHelp {
+		t.Fatalf("form help state = %t command %v, want help enabled without input command", updated.showHelp, command)
+	}
+	if help := updated.help.View(updated.keyMap()); !strings.Contains(help, "help") {
+		t.Fatalf("form help = %q, want help binding", help)
+	}
+}
+
+func TestModelQuestionFormOpensWithFocusedField(t *testing.T) {
+	model, _ := newTestModel(t)
+	model.screen = screenQuestions
+	model.questions.subjects = []domain.Subject{{ID: "subject-1", Name: "History"}}
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("n")})
+	updated := next.(Model)
+	if updated.screen != screenForm || updated.form == nil || command == nil {
+		t.Fatalf("new question form = screen %v form %#v command %v, want focused form", updated.screen, updated.form, command)
+	}
+	if updated.form.focus != 1 {
+		t.Fatalf("new question form focus = %d, want statement field", updated.form.focus)
+	}
+
+	updated.questions.items = []domain.Question{{ID: "question-1", SubjectID: "subject-1", Statement: "Question", Options: []domain.Option{{ID: "a", Label: "A", Text: "A"}, {ID: "b", Label: "B", Text: "B"}}, CorrectOptionID: "a"}}
+	updated.screen = screenQuestions
+	next, command = updated.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("e")})
+	updated = next.(Model)
+	if updated.screen != screenForm || command == nil {
+		t.Fatalf("edit question form = screen %v command %v, want focused form", updated.screen, command)
+	}
+}
+
+func TestModelHistoryRowsAlignColumns(t *testing.T) {
+	model, _ := newTestModel(t)
+	model.screen = screenHistory
+	first := testAttempt(time.Now())
+	first.SubjectName = "Ecology"
+	completedAt := time.Now()
+	first.CompletedAt = &completedAt
+	first.CompletionReason = domain.CompletionManual
+	second := first
+	second.SubjectName = "World History"
+	second.CorrectAnswers = 2
+	model.history.items = []domain.ExamAttempt{first, second}
+	model.history.selected = -1
+
+	rows := strings.Split(model.viewHistory(), "\n")
+	var historyRows []string
+	for _, row := range rows {
+		if strings.Contains(row, "Ecology") || strings.Contains(row, "World History") {
+			historyRows = append(historyRows, row)
+		}
+	}
+	if len(historyRows) != 2 {
+		t.Fatalf("history rows = %#v, want two rows", historyRows)
+	}
+	if strings.Index(historyRows[0], "0%") != strings.Index(historyRows[1], "200%") {
+		t.Fatalf("score column not aligned: %q / %q", historyRows[0], historyRows[1])
+	}
+	if strings.Index(historyRows[0], "completed") != strings.Index(historyRows[1], "completed") {
+		t.Fatalf("status column not aligned: %q / %q", historyRows[0], historyRows[1])
+	}
+}
+
 func TestModelSettingsChangesAndPersistsTheme(t *testing.T) {
 	model, store := newTestModel(t)
 	model.home.selected = 4
@@ -451,8 +519,11 @@ func TestModelQuestionPreviewAndHistoryNavigation(t *testing.T) {
 	model.questions.items = []domain.Question{question}
 	next, _ := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	model = next.(Model)
-	if model.screen != screenResults || model.results.returnScreen != screenQuestions || model.results.attempt.Questions[0].Statement != question.Statement {
-		t.Fatalf("question preview state = %#v", model.results)
+	if model.screen != screenQuestionPreview || model.preview.Statement != question.Statement {
+		t.Fatalf("question preview state = screen %v question %#v", model.screen, model.preview)
+	}
+	if view := model.viewQuestionPreview(); !strings.Contains(view, "A. 1776") || !strings.Contains(view, "[correct answer]") {
+		t.Fatalf("question preview = %q, want correct answer indicator", view)
 	}
 
 	next, command := model.Update(tea.KeyMsg{Type: tea.KeyEscape})
@@ -476,6 +547,33 @@ func TestModelQuestionPreviewAndHistoryNavigation(t *testing.T) {
 	model = next.(Model)
 	if model.screen != screenHistory || command == nil {
 		t.Fatalf("history review back = screen %v command %v, want history reload", model.screen, command)
+	}
+}
+
+func TestModelSubjectEnterPreviewsAndEEdits(t *testing.T) {
+	model, _ := newTestModel(t)
+	subject := domain.Subject{ID: "subject-1", Name: "History", Description: "World history"}
+	model.screen = screenSubjects
+	model.subjects.items = []domain.Subject{subject}
+
+	next, command := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = next.(Model)
+	if model.screen != screenSubjectPreview || model.subjectPreview.Name != subject.Name || command != nil {
+		t.Fatalf("subject enter = screen %v preview %#v command %v, want preview", model.screen, model.subjectPreview, command)
+	}
+	if view := model.viewSubjectPreview(); !strings.Contains(view, "World history") || !strings.Contains(view, "Active") {
+		t.Fatalf("subject preview = %q, want subject information", view)
+	}
+
+	next, command = model.Update(tea.KeyMsg{Type: tea.KeyEscape})
+	model = next.(Model)
+	if model.screen != screenSubjects || command == nil {
+		t.Fatalf("subject preview escape = screen %v command %v, want subjects reload", model.screen, command)
+	}
+	next, command = model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("e")})
+	model = next.(Model)
+	if model.screen != screenForm || model.form == nil || command == nil {
+		t.Fatalf("subject e = screen %v form %#v command %v, want editor", model.screen, model.form, command)
 	}
 }
 
@@ -907,6 +1005,8 @@ func TestModelScreenMetadataAndHelp(t *testing.T) {
 		{screenExamSetup, "New exam", "Home / Take exam", "begin"},
 		{screenExam, "Learnerd", "Exam in progress", "navigator"},
 		{screenResults, "Exam results", "Results", "review"},
+		{screenQuestionPreview, "Question preview", "Home / Questions", "back"},
+		{screenSubjectPreview, "Subject preview", "Home / Subjects", "back"},
 		{screenHistory, "Exam history", "Home / History", "review"},
 		{screenForm, "Editor", "Editor", "save"},
 	} {
