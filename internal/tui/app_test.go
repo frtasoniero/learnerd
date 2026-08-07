@@ -55,6 +55,21 @@ func TestModelSettingsChangesAndPersistsTheme(t *testing.T) {
 	}
 }
 
+func TestModelLoadsSavedThemeAtStartup(t *testing.T) {
+	model, store := newTestModel(t)
+	if err := store.SaveTheme(context.Background(), domain.ThemeGruvbox); err != nil {
+		t.Fatalf("SaveTheme() error = %v", err)
+	}
+	application, err := service.New(store)
+	if err != nil {
+		t.Fatalf("service.New() error = %v", err)
+	}
+	model = New(application, "v0.0.0-test")
+	if model.theme != domain.ThemeGruvbox {
+		t.Fatalf("startup theme = %q, want %q", model.theme, domain.ThemeGruvbox)
+	}
+}
+
 func TestModelHomeRoutesEachMenuSelection(t *testing.T) {
 	tests := []struct {
 		name       string

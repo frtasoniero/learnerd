@@ -238,11 +238,16 @@ func New(application *service.Service, version string) Model {
 	search.Prompt = "Search: "
 	search.Placeholder = "question text"
 	search.Width = 36
+	theme := domain.ThemeBlue
+	if savedTheme, err := application.LoadTheme(context.Background()); err == nil {
+		theme = savedTheme
+	}
+	applyTheme(theme)
 	return Model{
 		service: application,
 		version: version,
 		screen:  screenHome,
-		theme:   domain.ThemeBlue,
+		theme:   theme,
 		help:    help.New(),
 		questions: questionState{
 			search:    search,
